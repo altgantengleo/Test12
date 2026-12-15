@@ -1,0 +1,2822 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KostOS — Smart Boarding House Interactive Mockup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #0f172a;
+      --card: #111827;
+      --sidebar: #1e293b;
+      --border: #334155;
+      --card-border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #f8fafc;
+      --accent: #1e293b;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Semantic status styles that adapt cleanly to both light & dark themes */
+    .badge-success {
+      background: color-mix(in srgb, var(--success) 15%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 32%, transparent);
+    }
+    .badge-warning {
+      background: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+    .badge-error {
+      background: color-mix(in srgb, var(--error) 15%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+    }
+    .badge-primary {
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
+    }
+    .badge-muted {
+      background: color-mix(in srgb, var(--muted-foreground) 12%, transparent);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+
+    .surface-tint-success {
+      background: color-mix(in srgb, var(--success) 9%, var(--card));
+      border-color: color-mix(in srgb, var(--success) 36%, var(--border));
+    }
+    .surface-tint-warning {
+      background: color-mix(in srgb, var(--warning) 9%, var(--card));
+      border-color: color-mix(in srgb, var(--warning) 36%, var(--border));
+    }
+    .surface-tint-error {
+      background: color-mix(in srgb, var(--error) 9%, var(--card));
+      border-color: color-mix(in srgb, var(--error) 38%, var(--border));
+    }
+    .surface-tint-primary {
+      background: color-mix(in srgb, var(--primary) 9%, var(--card));
+      border-color: color-mix(in srgb, var(--primary) 36%, var(--border));
+    }
+
+    /* Slide-to-unlock range control */
+    .unlock-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 52px;
+      border-radius: 9999px;
+      background: transparent;
+      outline: none;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+    .unlock-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: var(--primary);
+      border: 2px solid var(--primary-foreground);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
+    .unlock-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.06);
+    }
+    .unlock-slider::-moz-range-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: var(--primary);
+      border: 2px solid var(--primary-foreground);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+      cursor: grab;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes flashSync {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent); }
+      70% { box-shadow: 0 0 0 10px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .sync-flash {
+      animation: flashSync 0.9s ease-out;
+    }
+
+    /* Clean thin scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased text-sm min-h-screen">
+  <div id="app" class="flex flex-col min-h-screen">
+    <!-- Top Global Command & Scenario Header -->
+    <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-3 sm:px-4 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand & Live Sync Status -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 font-bold text-sm">
+            K
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="font-bold text-sm sm:text-base tracking-tight truncate">KostOS Command Center</h1>
+              <span id="live-sync-pill" class="badge-success text-xs font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span>
+                Live Sync
+              </span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">Smart Boarding House · Dashboard, App Pengunci HP & IoT Hardware</p>
+          </div>
+        </div>
+
+        <!-- View Mode Switcher -->
+        <div class="flex items-center gap-1 bg-[var(--sidebar)] p-1 rounded-lg border border-[var(--border)]">
+          <button onclick="setLayoutMode('split')" id="mode-split" class="px-2.5 py-1 rounded-md text-xs font-medium transition whitespace-nowrap">Split View</button>
+          <button onclick="setLayoutMode('dashboard')" id="mode-dashboard" class="px-2.5 py-1 rounded-md text-xs font-medium transition whitespace-nowrap">Dashboard</button>
+          <button onclick="setLayoutMode('phone')" id="mode-phone" class="px-2.5 py-1 rounded-md text-xs font-medium transition whitespace-nowrap">HP & Keypad</button>
+        </div>
+
+        <!-- Scenario Bar Toggle for mobile + quick actions -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="openReviewGuide()" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
+            Panduan Review
+          </button>
+          <button onclick="toggleTheme()" id="theme-toggle-btn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-medium whitespace-nowrap" title="Ubah tema Terang / Gelap">
+            🌙 Dark
+          </button>
+          <button onclick="toggleScenarioBar()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Skenario Demo
+          </button>
+          <button onclick="resetDemo()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-medium text-[var(--muted-foreground)] whitespace-nowrap" title="Reset seluruh state ke kondisi awal">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Scenario & Time-Travel Bar -->
+      <div id="scenario-bar" class="mt-2.5 pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-[var(--muted-foreground)] font-medium">Trigger Cepat (End-to-End):</span>
+        <button onclick="runScenarioOverdue()" class="px-2.5 py-1 rounded-md badge-error hover:opacity-90 font-medium transition">
+          1. Tunggakan H+7 (Auto-Lock Kmr 104)
+        </button>
+        <button onclick="runScenarioTamper()" class="px-2.5 py-1 rounded-md badge-warning hover:opacity-90 font-medium transition">
+          2. Salah PIN 3x (Tamper Kmr 101)
+        </button>
+        <button onclick="runScenarioDoorAjar()" class="px-2.5 py-1 rounded-md badge-primary hover:opacity-90 font-medium transition">
+          3. Pintu Terbuka &gt;5m (Kmr 201)
+        </button>
+        <button onclick="runScenarioLowBattery()" class="px-2.5 py-1 rounded-md badge-muted hover:opacity-90 font-medium transition">
+          4. Baterai Lock 11% (Kmr 102)
+        </button>
+        <button onclick="focusOverdueRoomOnPhone()" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-medium transition">
+          5. Coba Bayar QRIS di HP (Kmr 203 Terkunci)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Split-Screen Command Center -->
+    <main id="workspace-grid" class="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-4 p-3 sm:p-4 max-w-[1680px] w-full mx-auto items-start">
+      <!-- LEFT: Web Dashboard Pengelola -->
+      <section id="dashboard-pane" class="xl:col-span-8 flex flex-col gap-3 min-w-0">
+        <!-- Dashboard Navigation Bar -->
+        <nav class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto whitespace-nowrap" id="dash-nav">
+          <!-- Rendered by JS -->
+        </nav>
+
+        <!-- Urgent Global Alert Banner (when Tamper / SOS / Lockdown active) -->
+        <div id="dash-urgent-banner" class="hidden"></div>
+
+        <!-- Active Dashboard Module Container -->
+        <div id="dash-content" class="min-w-0 space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- RIGHT: Interactive Smartphone Frame + IoT Hardware Simulator -->
+      <aside id="phone-pane" class="xl:col-span-4 flex flex-col gap-4 min-w-0 xl:sticky xl:top-20">
+        <!-- Smartphone Selector & Frame Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-[var(--primary)] shrink-0"></span>
+              <span class="font-semibold text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Simulator HP Penghuni</span>
+            </div>
+            <select id="tenant-switcher" onchange="switchPhoneRoom(this.value)" class="text-xs bg-[var(--sidebar)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)] max-w-[230px] font-medium focus:outline-none">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <!-- Realistic Smartphone Hardware Frame -->
+          <div class="w-full max-w-[360px] rounded-[2.4rem] p-2.5 bg-[var(--sidebar)] border-4 border-[var(--border)] shadow-lg relative">
+            <!-- Phone Screen -->
+            <div class="rounded-[1.85rem] bg-[var(--background)] border border-[var(--border)] overflow-hidden flex flex-col h-[610px] relative">
+              <!-- Phone Status Bar & Dynamic Island -->
+              <div class="px-5 pt-2.5 pb-2 flex items-center justify-between text-xs font-semibold shrink-0 bg-[var(--card)] border-b border-[var(--border)]">
+                <span id="phone-clock" class="tabular-nums">21:35</span>
+                <!-- Dynamic Island Pill -->
+                <div id="dynamic-island" class="px-3 py-0.5 rounded-full bg-[var(--foreground)] text-[var(--background)] text-xs font-medium flex items-center gap-1.5 transition-all max-w-[155px] truncate">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)] shrink-0"></span>
+                  <span id="island-text" class="truncate">BLE Terhubung</span>
+                </div>
+                <div class="flex items-center gap-1 text-[var(--muted-foreground)]">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                  <span class="tabular-nums">94%</span>
+                </div>
+              </div>
+
+              <!-- Live Push Notification Toast Inside Phone -->
+              <div id="phone-toast" class="hidden absolute top-11 left-3 right-3 z-30 rounded-xl p-2.5 bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs transition-all">
+                <!-- Populated dynamically -->
+              </div>
+
+              <!-- Phone Screen Body -->
+              <div id="phone-body" class="flex-1 overflow-y-auto p-3.5 space-y-3">
+                <!-- Rendered by JS -->
+              </div>
+
+              <!-- Phone Modal Overlay (QRIS Payment / Change PIN / Guest QR) -->
+              <div id="phone-modal" class="hidden absolute inset-0 z-40 bg-black/55 p-4 flex items-center justify-center">
+                <div id="phone-modal-card" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-xl space-y-3 max-h-[520px] overflow-y-auto">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <!-- Phone Bottom Navigation Bar -->
+              <nav id="phone-nav" class="shrink-0 bg-[var(--card)] border-t border-[var(--border)] grid grid-cols-5 px-1 py-1.5 text-xs">
+                <!-- Rendered by JS -->
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        <!-- IoT Hardware Simulator Dock (Physical Door Keypad & Smart Meter) -->
+        <div id="hardware-dock" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </aside>
+    </main>
+
+    <!-- Dashboard Modal Overlay (Room Inspector / Check-In Form) -->
+    <div id="dash-modal" class="hidden fixed inset-0 z-50 bg-black/55 p-3 sm:p-6 flex items-center justify-center">
+      <div id="dash-modal-card" class="w-full max-w-xl bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Global Toast Feedback -->
+    <div id="global-toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl text-xs font-medium flex items-center gap-2 max-w-[92vw]">
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   1. SHARED STATE ENGINE & REALISTIC INITIAL DATA
+   ============================================================================ */
+
+const CURRENCY = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+const fmtRp = (n) => CURRENCY.format(n);
+
+function nowTime() {
+  const d = new Date();
+  return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function makeInitialState() {
+  return {
+    layoutMode: 'split', // 'split' | 'dashboard' | 'phone'
+    scenarioBarOpen: true,
+    dashTab: 'overview', // overview | floorplan | security | billing | utility | maintenance | broadcast
+    selectedFloor: 1, // 1 | 2 | 3 | 0 (gate)
+    inspectedRoomId: null,
+    phoneRoomId: '203', // Start on Room 203 (Overdue H+7) so user immediately sees interconnected lock state!
+    phoneTab: 'lock', // lock | guest | billing | helpdesk | profile
+    phoneDoorTarget: 'room', // 'room' | 'gate'
+    keypadTarget: 'room', // 'room' | 'gate'
+    keypadInput: '',
+    keypadDisplay: 'READY · MASUKKAN PIN',
+    keypadLed: 'idle', // idle | ok | err | warn
+    logFilterRoom: 'all',
+    logFilterMethod: 'all',
+
+    policies: {
+      autoSuspendH7: true,
+      maxWrongPin: 3,
+      autoRelockSeconds: 5,
+      curfewAlertEnabled: true,
+      curfewHour: '23:00',
+      kwhRate: 1700,
+      lateFeePerDay: 25000
+    },
+
+    mainGate: {
+      id: 'GATE',
+      name: 'Gerbang Utama Kos',
+      lockState: 'locked', // locked | unlocked
+      lockdown: false,
+      batteryPct: 100,
+      powerSource: 'AC + Backup UPS',
+      online: true,
+      relockLeft: 0
+    },
+
+    rooms: [
+      // Lantai 1
+      {
+        id: '101', number: '101', floor: 1, type: 'Deluxe AC', monthlyPrice: 1850000,
+        status: 'occupied', // occupied | vacant
+        tenant: { name: 'Raka Pratama', phone: '0812-3401-8821', plate: 'B 4412 KST', deposit: 1000000, checkIn: '01 Agu 2026', contractEnd: '01 Agu 2027', verified: true },
+        lock: { deviceId: 'SL-101', lockState: 'locked', batteryPct: 88, pin: '123456', isSuspended: false, suspendReason: '', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: true, kwhMonth: 112, currentWatt: 245, limitWatt: 1300, dailyHistory: [3.2, 3.8, 4.1, 3.5, 4.6, 3.9, 4.2] },
+        invoice: { id: 'INV-202612-101', month: 'Desember 2026', rent: 1850000, electricity: 190400, water: 50000, addon: 100000, addonLabel: 'Laundry Bulanan', penalty: 0, status: 'paid', dueDate: '05 Des 2026', paidAt: '03 Des 2026' }
+      },
+      {
+        id: '102', number: '102', floor: 1, type: 'Deluxe AC', monthlyPrice: 1850000,
+        status: 'occupied',
+        tenant: { name: 'Nadia Kusuma', phone: '0813-9921-1042', plate: 'D 6120 VAB', deposit: 1000000, checkIn: '15 Sep 2026', contractEnd: '15 Sep 2027', verified: true },
+        lock: { deviceId: 'SL-102', lockState: 'locked', batteryPct: 76, pin: '246810', isSuspended: false, suspendReason: '', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: true, kwhMonth: 94, currentWatt: 180, limitWatt: 1300, dailyHistory: [2.8, 3.1, 2.9, 3.4, 3.0, 3.6, 3.2] },
+        invoice: { id: 'INV-202612-102', month: 'Desember 2026', rent: 1850000, electricity: 159800, water: 50000, addon: 0, addonLabel: '-', penalty: 0, status: 'paid', dueDate: '05 Des 2026', paidAt: '04 Des 2026' }
+      },
+      {
+        id: '103', number: '103', floor: 1, type: 'Standard AC', monthlyPrice: 1550000,
+        status: 'occupied',
+        tenant: { name: 'Bagas Saputra', phone: '0857-2201-7730', plate: 'B 3190 UTY', deposit: 750000, checkIn: '01 Okt 2026', contractEnd: '01 Okt 2027', verified: true },
+        lock: { deviceId: 'SL-103', lockState: 'locked', batteryPct: 91, pin: '334455', isSuspended: false, suspendReason: '', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: true, kwhMonth: 138, currentWatt: 410, limitWatt: 1300, dailyHistory: [4.5, 4.8, 5.1, 4.9, 5.3, 4.7, 5.0] },
+        invoice: { id: 'INV-202612-103', month: 'Desember 2026', rent: 1550000, electricity: 234600, water: 50000, addon: 0, addonLabel: '-', penalty: 0, status: 'paid', dueDate: '05 Des 2026', paidAt: '02 Des 2026' }
+      },
+      {
+        id: '104', number: '104', floor: 1, type: 'Deluxe AC', monthlyPrice: 1850000,
+        status: 'occupied',
+        tenant: { name: 'Sinta Maharani', phone: '0819-4410-9091', plate: 'B 5091 FGH', deposit: 1000000, checkIn: '01 Jul 2026', contractEnd: '01 Jul 2027', verified: true },
+        lock: { deviceId: 'SL-104', lockState: 'locked', batteryPct: 64, pin: '445566', isSuspended: false, suspendReason: '', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: true, kwhMonth: 105, currentWatt: 215, limitWatt: 1300, dailyHistory: [3.1, 3.6, 3.9, 3.3, 3.8, 4.0, 3.7] },
+        invoice: { id: 'INV-202612-104', month: 'Desember 2026', rent: 1850000, electricity: 178500, water: 50000, addon: 50000, addonLabel: 'Parkir Motor Ekstra', penalty: 50000, status: 'grace_h2', dueDate: '05 Des 2026', paidAt: null }
+      },
+
+      // Lantai 2
+      {
+        id: '201', number: '201', floor: 2, type: 'VIP Balkon', monthlyPrice: 2350000,
+        status: 'occupied',
+        tenant: { name: 'Kevin Wijaya', phone: '0811-7782-3310', plate: 'B 1928 KVN', deposit: 1500000, checkIn: '01 Mei 2026', contractEnd: '01 Mei 2027', verified: true },
+        lock: { deviceId: 'SL-201', lockState: 'locked', batteryPct: 82, pin: '201201', isSuspended: false, suspendReason: '', isDnd: true, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: true, kwhMonth: 164, currentWatt: 520, limitWatt: 2200, dailyHistory: [5.1, 5.5, 6.0, 5.4, 5.8, 6.2, 5.9] },
+        invoice: { id: 'INV-202612-201', month: 'Desember 2026', rent: 2350000, electricity: 278800, water: 60000, addon: 200000, addonLabel: 'Parkir Mobil', penalty: 0, status: 'paid', dueDate: '05 Des 2026', paidAt: '01 Des 2026' }
+      },
+      {
+        id: '202', number: '202', floor: 2, type: 'Deluxe AC', monthlyPrice: 1900000,
+        status: 'vacant',
+        tenant: null,
+        lock: { deviceId: 'SL-202', lockState: 'locked', batteryPct: 97, pin: '000202', isSuspended: false, suspendReason: '', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: false, kwhMonth: 0, currentWatt: 0, limitWatt: 1300, dailyHistory: [0,0,0,0,0,0,0] },
+        invoice: null
+      },
+      {
+        id: '203', number: '203', floor: 2, type: 'Deluxe AC', monthlyPrice: 1900000,
+        status: 'occupied',
+        tenant: { name: 'Dimas Aditya', phone: '0812-8871-4520', plate: 'B 6811 DMS', deposit: 1000000, checkIn: '01 Jun 2026', contractEnd: '01 Jun 2027', verified: true },
+        lock: { deviceId: 'SL-203', lockState: 'locked', batteryPct: 71, pin: '203203', isSuspended: true, suspendReason: 'Tagihan Desember 2026 melewati jatuh tempo H+7 (Auto-Lock).', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: true, kwhMonth: 121, currentWatt: 145, limitWatt: 1300, dailyHistory: [4.0, 4.2, 3.8, 4.1, 3.9, 3.5, 3.1] },
+        invoice: { id: 'INV-202612-203', month: 'Desember 2026', rent: 1900000, electricity: 205700, water: 50000, addon: 0, addonLabel: '-', penalty: 175000, status: 'overdue_h7', dueDate: '05 Des 2026', paidAt: null }
+      },
+      {
+        id: '204', number: '204', floor: 2, type: 'Standard AC', monthlyPrice: 1600000,
+        status: 'occupied',
+        tenant: { name: 'Aulia Rahman', phone: '0878-5510-2211', plate: 'F 4821 AUL', deposit: 800000, checkIn: '01 Nov 2026', contractEnd: '01 Nov 2027', verified: true },
+        lock: { deviceId: 'SL-204', lockState: 'locked', batteryPct: 95, pin: '204204', isSuspended: false, suspendReason: '', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: true, kwhMonth: 86, currentWatt: 160, limitWatt: 1300, dailyHistory: [2.5, 2.8, 3.0, 2.9, 2.7, 3.1, 2.8] },
+        invoice: { id: 'INV-202612-204', month: 'Desember 2026', rent: 1600000, electricity: 146200, water: 50000, addon: 0, addonLabel: '-', penalty: 0, status: 'paid', dueDate: '05 Des 2026', paidAt: '04 Des 2026' }
+      },
+
+      // Lantai 3
+      {
+        id: '301', number: '301', floor: 3, type: 'VIP Rooftop', monthlyPrice: 2500000,
+        status: 'occupied',
+        tenant: { name: 'Farhan Hakim', phone: '0812-9001-6643', plate: 'B 2104 FRH', deposit: 1500000, checkIn: '01 Apr 2026', contractEnd: '01 Apr 2027', verified: true },
+        lock: { deviceId: 'SL-301', lockState: 'locked', batteryPct: 84, pin: '301301', isSuspended: false, suspendReason: '', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: true, kwhMonth: 152, currentWatt: 480, limitWatt: 2200, dailyHistory: [4.8, 5.0, 5.2, 4.9, 5.5, 5.1, 5.3] },
+        invoice: { id: 'INV-202612-301', month: 'Desember 2026', rent: 2500000, electricity: 258400, water: 60000, addon: 100000, addonLabel: 'Laundry Bulanan', penalty: 0, status: 'paid', dueDate: '05 Des 2026', paidAt: '02 Des 2026' }
+      },
+      {
+        id: '302', number: '302', floor: 3, type: 'Standard AC', monthlyPrice: 1600000,
+        status: 'vacant',
+        tenant: null,
+        lock: { deviceId: 'SL-302', lockState: 'locked', batteryPct: 99, pin: '000302', isSuspended: false, suspendReason: '', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: false, kwhMonth: 0, currentWatt: 0, limitWatt: 1300, dailyHistory: [0,0,0,0,0,0,0] },
+        invoice: null
+      },
+      {
+        id: '303', number: '303', floor: 3, type: 'Deluxe AC', monthlyPrice: 1950000,
+        status: 'occupied',
+        tenant: { name: 'Clara Natalia', phone: '0813-4022-7190', plate: 'B 7721 CLR', deposit: 1000000, checkIn: '01 Agu 2026', contractEnd: '01 Agu 2027', verified: true },
+        lock: { deviceId: 'SL-303', lockState: 'locked', batteryPct: 16, pin: '303303', isSuspended: false, suspendReason: '', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: true, kwhMonth: 108, currentWatt: 230, limitWatt: 1300, dailyHistory: [3.3, 3.7, 3.5, 3.8, 3.6, 3.9, 3.4] },
+        invoice: { id: 'INV-202612-303', month: 'Desember 2026', rent: 1950000, electricity: 183600, water: 50000, addon: 0, addonLabel: '-', penalty: 0, status: 'paid', dueDate: '05 Des 2026', paidAt: '05 Des 2026' }
+      },
+      {
+        id: '304', number: '304', floor: 3, type: 'Deluxe AC', monthlyPrice: 1950000,
+        status: 'occupied',
+        tenant: { name: 'Reza Mahendra', phone: '0856-9102-3388', plate: 'B 8910 RZA', deposit: 1000000, checkIn: '01 Sep 2026', contractEnd: '01 Sep 2027', verified: true },
+        lock: { deviceId: 'SL-304', lockState: 'locked', batteryPct: 89, pin: '304304', isSuspended: false, suspendReason: '', isDnd: false, wrongAttempts: 0, tamperLockdown: false, doorAjar: false, relockLeft: 0, online: true },
+        meter: { powerOn: true, kwhMonth: 98, currentWatt: 195, limitWatt: 1300, dailyHistory: [3.0, 3.2, 3.4, 3.1, 3.5, 3.3, 3.2] },
+        invoice: { id: 'INV-202612-304', month: 'Desember 2026', rent: 1950000, electricity: 166600, water: 50000, addon: 0, addonLabel: '-', penalty: 0, status: 'paid', dueDate: '05 Des 2026', paidAt: '03 Des 2026' }
+      }
+    ],
+
+    guestPasses: [
+      { id: 'GP-901', roomId: '101', guestName: 'Kurir JNE Paket', scope: 'gate', pin: '884120', expiresLabel: 'Aktif · 30 mnt', active: true, createdAt: '21:10' },
+      { id: 'GP-902', roomId: '201', guestName: 'Budi (Teman Kerja)', scope: 'both', pin: '551904', expiresLabel: 'Aktif · 2 jam', active: true, createdAt: '20:45' }
+    ],
+
+    tickets: [
+      { id: 'TKT-401', roomId: '103', category: 'AC', title: 'AC kurang dingin & menetes air', allowEntry: true, status: 'assigned', techName: 'Pak Hendra (Teknisi AC)', techPin: '774103', createdAt: '18:20' },
+      { id: 'TKT-402', roomId: '104', category: 'Wi-Fi', title: 'Sinyal Wi-Fi lantai 1 kadang putus', allowEntry: false, status: 'open', techName: null, techPin: null, createdAt: '20:05' }
+    ],
+
+    emergencyOtps: [], // { roomId, pin, expiresAtLabel, active }
+
+    alerts: [
+      { id: 'ALT-1', severity: 'warning', type: 'low_battery', roomId: '303', title: 'Baterai Smart Lock Kmr 303 Rendah (16%)', detail: 'Segera jadwalkan penggantian baterai AA sebelum < 10%.', time: '20:15', resolved: false },
+      { id: 'ALT-2', severity: 'error', type: 'auto_lock', roomId: '203', title: 'Auto-Lock Aktif di Kamar 203 (H+7)', detail: 'Digital Key & PIN Dimas Aditya ditangguhkan otomatis hingga pembayaran lunas.', time: '00:01', resolved: false }
+    ],
+
+    accessLogs: [
+      { id: 'LOG-5', time: '21:18:04', roomId: '101', actor: 'Raka Pratama', method: 'HP App (Slide)', result: 'Berhasil', note: 'Auto-relock 5 dtk' },
+      { id: 'LOG-4', time: '21:12:41', roomId: 'GATE', actor: 'Kurir JNE Paket', method: 'Guest Pass', result: 'Berhasil', note: 'PIN 884120 (Kmr 101)' },
+      { id: 'LOG-3', time: '20:50:19', roomId: '203', actor: 'Dimas Aditya', method: 'Keypad PIN', result: 'Ditolak', note: 'Akses ditangguhkan (H+7)' },
+      { id: 'LOG-2', time: '19:40:11', roomId: '103', actor: 'Pak Hendra (Teknisi)', method: 'Teknisi PIN', result: 'Berhasil', note: 'Tiket #TKT-401' },
+      { id: 'LOG-1', time: '18:55:02', roomId: '201', actor: 'Kevin Wijaya', method: 'NFC Tap', result: 'Berhasil', note: 'Mode DND diaktifkan setelah masuk' }
+    ],
+
+    broadcasts: [
+      { id: 'BC-2', title: 'Jadwal Pembersihan Toren Air', category: 'Info', message: 'Besok Minggu pukul 09.00–11.00 WIB akan ada kuras toren air. Mohon tampung air secukupnya.', time: 'Kemarin, 17:00' },
+      { id: 'BC-1', title: 'Pengingat Jam Malam Tamu', category: 'Penting', message: 'Tamu lawan jenis/luar kos harap meninggalkan area kos maksimal pukul 23.00 WIB.', time: '10 Des, 14:30' }
+    ],
+
+    operationalExpense: 6850000
+  };
+}
+
+let state = makeInitialState();
+let relockTimers = {};
+let phoneToastTimer = null;
+let globalToastTimer = null;
+
+/* ============================================================================
+   2. HELPER QUERIES & COMPUTATIONS
+   ============================================================================ */
+
+function getRoom(id) {
+  return state.rooms.find(r => r.id === id);
+}
+
+function getInvoiceTotal(inv) {
+  if (!inv) return 0;
+  return inv.rent + inv.electricity + inv.water + inv.addon + inv.penalty;
+}
+
+function getRoomBadgeInfo(room) {
+  if (room.status === 'vacant') return { label: 'Kosong', cls: 'badge-muted', surface: '' };
+  if (room.lock.tamperLockdown) return { label: 'Tamper Lockdown', cls: 'badge-error', surface: 'surface-tint-error' };
+  if (room.lock.isSuspended) return { label: 'Terkunci H+7', cls: 'badge-error', surface: 'surface-tint-error' };
+  if (room.lock.doorAjar) return { label: 'Pintu Terbuka!', cls: 'badge-warning', surface: 'surface-tint-warning' };
+  if (room.invoice && room.invoice.status === 'grace_h2') return { label: 'Grace H+2', cls: 'badge-warning', surface: 'surface-tint-warning' };
+  const activeTicket = state.tickets.find(t => t.roomId === room.id && t.status !== 'done');
+  if (activeTicket) return { label: 'Maintenance', cls: 'badge-primary', surface: 'surface-tint-primary' };
+  if (room.lock.isDnd) return { label: 'Privasi (DND)', cls: 'badge-primary', surface: 'surface-tint-primary' };
+  return { label: 'Lunas · Aman', cls: 'badge-success', surface: 'surface-tint-success' };
+}
+
+function computeKPIs() {
+  const occupied = state.rooms.filter(r => r.status === 'occupied');
+  let collected = 0;
+  let unpaid = 0;
+  let totalWatt = 0;
+  let onlineLocks = state.mainGate.online ? 1 : 0;
+
+  state.rooms.forEach(r => {
+    if (r.lock.online) onlineLocks++;
+    if (r.meter.powerOn) totalWatt += r.meter.currentWatt;
+    if (r.invoice) {
+      const tot = getInvoiceTotal(r.invoice);
+      if (r.invoice.status === 'paid') collected += tot;
+      else unpaid += tot;
+    }
+  });
+
+  const activeAlerts = state.alerts.filter(a => !a.resolved).length;
+  return {
+    occupiedCount: occupied.length,
+    totalRooms: state.rooms.length,
+    occupancyPct: Math.round((occupied.length / state.rooms.length) * 100),
+    collected,
+    unpaid,
+    totalWatt,
+    onlineLocks,
+    totalLocks: state.rooms.length + 1,
+    activeAlerts
+  };
+}
+
+/* ============================================================================
+   3. NOTIFICATIONS & REAL-TIME SYNC EFFECTS
+   ============================================================================ */
+
+function showGlobalToast(message, type = 'info') {
+  const el = document.getElementById('global-toast');
+  const dotColor = type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--error)' : type === 'warning' ? 'var(--warning)' : 'var(--primary)';
+  el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${dotColor}"></span><span>${message}</span>`;
+  el.classList.remove('hidden');
+  clearTimeout(globalToastTimer);
+  globalToastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+}
+
+function pushPhoneNotification(roomId, title, body, severity = 'info') {
+  // Always show on phone if target is 'ALL' or matches active phone room
+  if (roomId !== 'ALL' && roomId !== state.phoneRoomId) return;
+  const toast = document.getElementById('phone-toast');
+  const islandText = document.getElementById('island-text');
+  const badgeCls = severity === 'error' ? 'badge-error' : severity === 'success' ? 'badge-success' : severity === 'warning' ? 'badge-warning' : 'badge-primary';
+
+  toast.innerHTML = `
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5 mb-0.5">
+          <span class="${badgeCls} px-1.5 py-0.2 rounded text-xs font-semibold">KostOS</span>
+          <span class="font-semibold truncate">${title}</span>
+        </div>
+        <p class="text-[var(--muted-foreground)] leading-snug">${body}</p>
+      </div>
+      <button onclick="document.getElementById('phone-toast').classList.add('hidden')" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-bold px-1">×</button>
+    </div>
+  `;
+  toast.classList.remove('hidden');
+  islandText.textContent = title;
+
+  clearTimeout(phoneToastTimer);
+  phoneToastTimer = setTimeout(() => {
+    toast.classList.add('hidden');
+    updateDynamicIsland();
+  }, 4500);
+}
+
+function updateDynamicIsland() {
+  const islandText = document.getElementById('island-text');
+  if (!islandText) return;
+  const room = getRoom(state.phoneRoomId);
+  if (!room) return;
+  if (room.lock.tamperLockdown) islandText.textContent = 'LOCKDOWN';
+  else if (room.lock.isSuspended) islandText.textContent = 'Akses Ditangguhkan';
+  else if (room.lock.lockState === 'unlocked') islandText.textContent = `Terbuka (${room.lock.relockLeft}d)`;
+  else if (room.lock.isDnd) islandText.textContent = 'Privasi DND';
+  else islandText.textContent = `BLE · Kmr ${room.number}`;
+}
+
+function addAccessLog(roomId, actor, method, result, note = '') {
+  state.accessLogs.unshift({
+    id: 'LOG-' + Date.now() + Math.floor(Math.random() * 100),
+    time: nowTime(),
+    roomId,
+    actor,
+    method,
+    result,
+    note
+  });
+  if (state.accessLogs.length > 40) state.accessLogs.pop();
+}
+
+function addAlert(severity, type, roomId, title, detail) {
+  // Avoid duplicate identical unresolved alert
+  const existing = state.alerts.find(a => !a.resolved && a.type === type && a.roomId === roomId);
+  if (existing) {
+    existing.title = title;
+    existing.detail = detail;
+    existing.time = nowTime();
+    return;
+  }
+  state.alerts.unshift({
+    id: 'ALT-' + Date.now(),
+    severity,
+    type,
+    roomId,
+    title,
+    detail,
+    time: nowTime(),
+    resolved: false
+  });
+}
+
+function flashSyncBadge() {
+  const pill = document.getElementById('live-sync-pill');
+  if (!pill) return;
+  pill.classList.remove('sync-flash');
+  void pill.offsetWidth;
+  pill.classList.add('sync-flash');
+}
+
+/* ============================================================================
+   4. CORE INTERCONNECTED ACTIONS (DASHBOARD <-> PHONE <-> HARDWARE)
+   ============================================================================ */
+
+function startAutoRelock(targetId) {
+  clearInterval(relockTimers[targetId]);
+  const seconds = state.policies.autoRelockSeconds;
+  if (targetId === 'GATE') {
+    state.mainGate.relockLeft = seconds;
+  } else {
+    const r = getRoom(targetId);
+    if (r) r.lock.relockLeft = seconds;
+  }
+
+  relockTimers[targetId] = setInterval(() => {
+    if (targetId === 'GATE') {
+      state.mainGate.relockLeft--;
+      if (state.mainGate.relockLeft <= 0) {
+        clearInterval(relockTimers[targetId]);
+        state.mainGate.lockState = 'locked';
+        state.mainGate.relockLeft = 0;
+        if (state.keypadTarget === 'gate') {
+          state.keypadDisplay = 'AUTO-RELOCK · TERKUNCI';
+          state.keypadLed = 'idle';
+        }
+        renderAll();
+      } else {
+        updateCountdownDisplays();
+      }
+    } else {
+      const r = getRoom(targetId);
+      if (!r) { clearInterval(relockTimers[targetId]); return; }
+      r.lock.relockLeft--;
+      if (r.lock.relockLeft <= 0) {
+        clearInterval(relockTimers[targetId]);
+        if (!r.lock.doorAjar) {
+          r.lock.lockState = 'locked';
+        }
+        r.lock.relockLeft = 0;
+        if (state.keypadTarget === 'room' && state.phoneRoomId === targetId) {
+          state.keypadDisplay = 'AUTO-RELOCK · TERKUNCI';
+          state.keypadLed = 'idle';
+        }
+        renderAll();
+      } else {
+        updateCountdownDisplays();
+      }
+    }
+  }, 1000);
+}
+
+function updateCountdownDisplays() {
+  const room = getRoom(state.phoneRoomId);
+  const el = document.getElementById('phone-relock-countdown');
+  if (el) {
+    const secs = state.phoneDoorTarget === 'gate' ? state.mainGate.relockLeft : (room ? room.lock.relockLeft : 0);
+    el.textContent = secs > 0 ? `Otomatis mengunci dalam ${secs} detik` : '';
+  }
+  updateDynamicIsland();
+}
+
+function attemptUnlock(targetId, actor, method, isAdminOverride = false) {
+  flashSyncBadge();
+
+  if (targetId === 'GATE') {
+    if (state.mainGate.lockdown && !isAdminOverride) {
+      addAccessLog('GATE', actor, method, 'Ditolak', 'Gerbang dalam status Lockdown');
+      state.keypadDisplay = 'LOCKDOWN GERBANG';
+      state.keypadLed = 'err';
+      showGlobalToast('Akses Gerbang Utama ditolak karena mode Lockdown aktif.', 'error');
+      renderAll();
+      return false;
+    }
+    state.mainGate.lockState = 'unlocked';
+    addAccessLog('GATE', actor, method, 'Berhasil', `Auto-relock ${state.policies.autoRelockSeconds} dtk`);
+    state.keypadTarget = 'gate';
+    state.keypadDisplay = 'GERBANG TERBUKA ✓';
+    state.keypadLed = 'ok';
+    startAutoRelock('GATE');
+    showGlobalToast(`Gerbang Utama dibuka oleh ${actor} (${method}).`, 'success');
+    renderAll();
+    return true;
+  }
+
+  const room = getRoom(targetId);
+  if (!room) return false;
+
+  if (room.lock.tamperLockdown && !isAdminOverride) {
+    addAccessLog(room.id, actor, method, 'Ditolak', 'Lockdown Tamper aktif');
+    setKeypadStatusForRoom(room.id, 'LOCKDOWN TAMPER!', 'err');
+    pushPhoneNotification(room.id, 'Akses Ditolak', 'Pintu dalam status Tamper Lockdown. Minta admin reset.', 'error');
+    showGlobalToast(`Kamar ${room.number} ditolak: Tamper Lockdown aktif.`, 'error');
+    renderAll();
+    return false;
+  }
+
+  if (room.lock.isSuspended && !isAdminOverride) {
+    addAccessLog(room.id, actor, method, 'Ditolak', 'Akses ditangguhkan (H+7/Admin)');
+    setKeypadStatusForRoom(room.id, 'AKSES DITANGGUHKAN', 'err');
+    pushPhoneNotification(room.id, 'Akses Ditangguhkan', 'Lunasi tagihan untuk mengaktifkan kembali kunci pintu.', 'error');
+    showGlobalToast(`Kamar ${room.number} ditolak: Akses ditangguhkan.`, 'error');
+    renderAll();
+    return false;
+  }
+
+  if (room.lock.isDnd && !isAdminOverride && method !== 'HP App (Slide)' && method !== 'NFC Tap') {
+    addAccessLog(room.id, actor, method, 'Ditolak', 'Mode Privasi (DND) aktif dari dalam');
+    setKeypadStatusForRoom(room.id, 'MODE PRIVASI (DND)', 'warn');
+    pushPhoneNotification(room.id, 'Upaya Akses Diblokir DND', `${actor} (${method}) ditahan oleh Mode Privasi.`, 'warning');
+    showGlobalToast(`Kamar ${room.number} dalam Mode Privasi (DND).`, 'warning');
+    renderAll();
+    return false;
+  }
+
+  room.lock.lockState = 'unlocked';
+  room.lock.wrongAttempts = 0;
+  addAccessLog(room.id, actor, method, 'Berhasil', isAdminOverride ? 'Remote Admin Override' : `Auto-relock ${state.policies.autoRelockSeconds} dtk`);
+  setKeypadStatusForRoom(room.id, `KMR ${room.number} TERBUKA ✓`, 'ok');
+  startAutoRelock(room.id);
+  showGlobalToast(`Pintu Kamar ${room.number} terbuka (${method}).`, 'success');
+  if (isAdminOverride) {
+    pushPhoneNotification(room.id, 'Pintu Dibuka Pengelola', `Admin membuka pintu Kamar ${room.number} dari Dashboard.`, 'info');
+  }
+  renderAll();
+  return true;
+}
+
+function lockDoorManual(targetId, actor = 'Manual') {
+  clearInterval(relockTimers[targetId]);
+  if (targetId === 'GATE') {
+    state.mainGate.lockState = 'locked';
+    state.mainGate.relockLeft = 0;
+    addAccessLog('GATE', actor, 'Remote Lock', 'Berhasil', 'Dikunci manual');
+    state.keypadDisplay = 'GERBANG TERKUNCI';
+    state.keypadLed = 'idle';
+  } else {
+    const room = getRoom(targetId);
+    if (!room) return;
+    room.lock.lockState = 'locked';
+    room.lock.relockLeft = 0;
+    room.lock.doorAjar = false;
+    resolveAlertsByType(room.id, 'door_ajar');
+    addAccessLog(room.id, actor, 'Lock', 'Berhasil', 'Pintu dikunci kembali');
+    setKeypadStatusForRoom(room.id, `KMR ${room.number} TERKUNCI`, 'idle');
+  }
+  showGlobalToast(`Pintu berhasil dikunci kembali.`, 'info');
+  renderAll();
+}
+
+function setKeypadStatusForRoom(roomId, msg, led) {
+  if (state.keypadTarget === 'room' && state.phoneRoomId === roomId) {
+    state.keypadDisplay = msg;
+    state.keypadLed = led;
+  }
+}
+
+/* --- Hardware Keypad PIN Validation (Tenant PIN, Guest PIN, Tech PIN, Emergency OTP) --- */
+function keypadPress(digit) {
+  if (state.keypadInput.length >= 6) return;
+  state.keypadInput += digit;
+  state.keypadDisplay = 'PIN: ' + '•'.repeat(state.keypadInput.length) + '_'.repeat(6 - state.keypadInput.length);
+  state.keypadLed = 'idle';
+  renderHardwareDock();
+}
+
+function keypadClear() {
+  state.keypadInput = '';
+  state.keypadDisplay = 'READY · MASUKKAN PIN';
+  state.keypadLed = 'idle';
+  renderHardwareDock();
+}
+
+function keypadSubmit() {
+  const pin = state.keypadInput;
+  state.keypadInput = '';
+  if (pin.length < 4) {
+    state.keypadDisplay = 'MINIMAL 6 DIGIT PIN';
+    state.keypadLed = 'warn';
+    renderHardwareDock();
+    return;
+  }
+
+  if (state.keypadTarget === 'gate') {
+    // Check active guest pass for gate or both
+    const gp = state.guestPasses.find(g => g.active && g.pin === pin);
+    if (gp) {
+      attemptUnlock('GATE', gp.guestName, 'Guest Pass', false);
+      pushPhoneNotification(gp.roomId, 'Tamu/Kurir Tiba!', `${gp.guestName} baru membuka Gerbang Utama (PIN ${gp.pin}).`, 'success');
+      return;
+    }
+    // Check any active tenant PIN
+    const tenantRoom = state.rooms.find(r => r.status === 'occupied' && !r.lock.isSuspended && r.lock.pin === pin);
+    if (tenantRoom) {
+      attemptUnlock('GATE', tenantRoom.tenant.name, 'Keypad PIN', false);
+      return;
+    }
+    addAccessLog('GATE', 'Tidak Dikenal', 'Keypad PIN', 'Ditolak', `PIN salah (${pin})`);
+    state.keypadDisplay = 'PIN GERBANG SALAH ✕';
+    state.keypadLed = 'err';
+    showGlobalToast('PIN Gerbang Utama tidak valid!', 'error');
+    renderAll();
+    return;
+  }
+
+  // Target is active room on phone
+  const room = getRoom(state.phoneRoomId);
+  if (!room) return;
+
+  if (room.lock.tamperLockdown) {
+    state.keypadDisplay = 'LOCKDOWN TAMPER!';
+    state.keypadLed = 'err';
+    addAccessLog(room.id, 'Keypad User', 'Keypad PIN', 'Ditolak', 'Perangkat dalam Tamper Lockdown');
+    renderAll();
+    return;
+  }
+
+  // 1. Check Emergency OTP (bypasses suspension & DND)
+  const eOtp = state.emergencyOtps.find(o => o.active && o.roomId === room.id && o.pin === pin);
+  if (eOtp) {
+    eOtp.active = false;
+    attemptUnlock(room.id, 'Pengelola (Emergency OTP)', 'Emergency OTP', true);
+    return;
+  }
+
+  // 2. Check Technician PIN from assigned ticket
+  const techTicket = state.tickets.find(t => t.roomId === room.id && t.status === 'assigned' && t.techPin === pin);
+  if (techTicket) {
+    attemptUnlock(room.id, techTicket.techName, 'Teknisi PIN', false);
+    pushPhoneNotification(room.id, 'Teknisi Masuk Kamar', `${techTicket.techName} membuka pintu untuk tiket ${techTicket.id}.`, 'info');
+    return;
+  }
+
+  // 3. Check Guest Pass with scope === 'both'
+  const gp = state.guestPasses.find(g => g.active && g.roomId === room.id && g.scope === 'both' && g.pin === pin);
+  if (gp) {
+    attemptUnlock(room.id, gp.guestName, 'Guest Pass', false);
+    pushPhoneNotification(room.id, 'Tamu Masuk Kamar', `${gp.guestName} menggunakan Guest Pass PIN ${gp.pin}.`, 'info');
+    return;
+  }
+
+  // 4. Check Tenant PIN
+  if (room.tenant && room.lock.pin === pin) {
+    attemptUnlock(room.id, room.tenant.name, 'Keypad PIN', false);
+    return;
+  }
+
+  // Wrong PIN! Increment counter & check tamper threshold
+  room.lock.wrongAttempts++;
+  addAccessLog(room.id, 'Tidak Dikenal', 'Keypad PIN', 'Ditolak', `Salah PIN ke-${room.lock.wrongAttempts}/${state.policies.maxWrongPin}`);
+
+  if (room.lock.wrongAttempts >= state.policies.maxWrongPin) {
+    room.lock.tamperLockdown = true;
+    state.keypadDisplay = 'LOCKDOWN · SALAH 3x!';
+    state.keypadLed = 'err';
+    addAlert('error', 'tamper', room.id, `ALARM TAMPER! Salah PIN ${room.lock.wrongAttempts}x di Kmr ${room.number}`, 'Keypad otomatis dikunci total. Verifikasi CCTV / hubungi penghuni lalu Reset Lockdown.');
+    pushPhoneNotification(room.id, 'Peringatan Keamanan!', `Terdeteksi ${room.lock.wrongAttempts}x salah PIN di pintu Kamar ${room.number}. Pintu masuk mode Lockdown.`, 'error');
+    showGlobalToast(`ALARM TAMPER di Kamar ${room.number}! Keypad terkunci otomatis.`, 'error');
+  } else {
+    state.keypadDisplay = `PIN SALAH (${room.lock.wrongAttempts}/${state.policies.maxWrongPin}) ✕`;
+    state.keypadLed = 'err';
+    showGlobalToast(`PIN salah di Kamar ${room.number} (${room.lock.wrongAttempts}/${state.policies.maxWrongPin}).`, 'warning');
+  }
+  renderAll();
+}
+
+/* --- Billing, QRIS Payment & Auto-Unlock --- */
+function payInvoiceQRIS(roomId, methodLabel = 'QRIS Instan (HP)') {
+  const room = getRoom(roomId);
+  if (!room || !room.invoice || room.invoice.status === 'paid') return;
+
+  const total = getInvoiceTotal(room.invoice);
+  room.invoice.status = 'paid';
+  room.invoice.paidAt = 'Hari ini, ' + nowTime().slice(0,5);
+
+  const wasSuspended = room.lock.isSuspended;
+  if (wasSuspended) {
+    room.lock.isSuspended = false;
+    room.lock.suspendReason = '';
+    resolveAlertsByType(room.id, 'auto_lock');
+    addAccessLog(room.id, 'Sistem Otomasi', 'Auto-Restore', 'Berhasil', `Akses dipulihkan otomatis setelah lunas (${methodLabel})`);
+  }
+
+  // Also restore power if cut off
+  if (!room.meter.powerOn) {
+    room.meter.powerOn = true;
+    room.meter.currentWatt = 210;
+  }
+
+  closePhoneModal();
+  flashSyncBadge();
+  setKeypadStatusForRoom(room.id, 'AKSES AKTIF · READY', 'ok');
+  showGlobalToast(`Pembayaran ${fmtRp(total)} Kamar ${room.number} LUNAS! ${wasSuspended ? 'Smart Lock otomatis aktif kembali.' : ''}`, 'success');
+  pushPhoneNotification(room.id, 'Pembayaran Berhasil!', `Tagihan ${fmtRp(total)} lunas. ${wasSuspended ? 'Kunci pintu & listrik otomatis aktif kembali!' : 'Terima kasih!'}`, 'success');
+  renderAll();
+}
+
+function triggerOverdueH7(roomId) {
+  const room = getRoom(roomId);
+  if (!room || !room.invoice) return;
+  room.invoice.status = 'overdue_h7';
+  room.invoice.penalty = state.policies.lateFeePerDay * 7;
+
+  if (state.policies.autoSuspendH7) {
+    room.lock.isSuspended = true;
+    room.lock.suspendReason = `Tagihan ${room.invoice.month} melewati jatuh tempo H+7 (Auto-Lock).`;
+    room.lock.lockState = 'locked';
+    addAlert('error', 'auto_lock', room.id, `Auto-Lock Aktif di Kamar ${room.number} (H+7)`, `Digital Key & PIN ${room.tenant.name} ditangguhkan otomatis.`);
+    addAccessLog(room.id, 'Policy Engine', 'Auto-Suspend', 'Berhasil', 'Tunggakan melewati H+7');
+    setKeypadStatusForRoom(room.id, 'SUSPENDED (H+7)', 'err');
+    pushPhoneNotification(room.id, 'Akses Pintu Ditangguhkan', `Tagihan Kmr ${room.number} melewati H+7. Bayar via QRIS untuk membuka akses otomatis.`, 'error');
+    showGlobalToast(`Policy H+7 dieksekusi: Smart Lock Kamar ${room.number} ditangguhkan!`, 'error');
+  } else {
+    showGlobalToast(`Status Kamar ${room.number} diubah ke H+7 (Auto-Lock Policy sedang OFF).`, 'warning');
+  }
+  renderAll();
+}
+
+function toggleSuspendManual(roomId) {
+  const room = getRoom(roomId);
+  if (!room) return;
+  room.lock.isSuspended = !room.lock.isSuspended;
+  if (room.lock.isSuspended) {
+    room.lock.suspendReason = 'Akses ditangguhkan sementara oleh Pengelola Kos.';
+    room.lock.lockState = 'locked';
+    addAccessLog(room.id, 'Admin Kos', 'Suspend Manual', 'Berhasil', 'Akses diblokir dari Dashboard');
+    setKeypadStatusForRoom(room.id, 'AKSES DIBLOKIR ADMIN', 'err');
+    pushPhoneNotification(room.id, 'Akses Ditangguhkan', 'Pengelola menangguhkan sementara akses pintu kamar Anda.', 'error');
+    showGlobalToast(`Akses Smart Lock Kamar ${room.number} diblokir.`, 'warning');
+  } else {
+    room.lock.suspendReason = '';
+    resolveAlertsByType(room.id, 'auto_lock');
+    addAccessLog(room.id, 'Admin Kos', 'Restore Manual', 'Berhasil', 'Akses dipulihkan dari Dashboard');
+    setKeypadStatusForRoom(room.id, 'AKSES AKTIF · READY', 'ok');
+    pushPhoneNotification(room.id, 'Akses Dipulihkan', 'Kunci pintu kamar Anda sudah aktif kembali.', 'success');
+    showGlobalToast(`Akses Smart Lock Kamar ${room.number} dipulihkan!`, 'success');
+  }
+  renderAll();
+}
+
+function resetTamperLockdown(roomId) {
+  const room = getRoom(roomId);
+  if (!room) return;
+  room.lock.tamperLockdown = false;
+  room.lock.wrongAttempts = 0;
+  resolveAlertsByType(room.id, 'tamper');
+  addAccessLog(room.id, 'Admin Kos', 'Reset Tamper', 'Berhasil', 'Lockdown keamanan dicabut');
+  setKeypadStatusForRoom(room.id, 'LOCKDOWN DIRESET ✓', 'ok');
+  pushPhoneNotification(room.id, 'Lockdown Dicabut', 'Pengelola telah mereset keamanan pintu kamar Anda.', 'success');
+  showGlobalToast(`Tamper Lockdown Kamar ${room.number} berhasil direset.`, 'success');
+  renderAll();
+}
+
+function togglePowerCutOff(roomId) {
+  const room = getRoom(roomId);
+  if (!room) return;
+  room.meter.powerOn = !room.meter.powerOn;
+  room.meter.currentWatt = room.meter.powerOn ? (180 + Math.floor(Math.random() * 140)) : 0;
+  addAccessLog(room.id, 'Admin Kos', 'Smart Meter', 'Berhasil', room.meter.powerOn ? 'Listrik dinyalakan' : 'Listrik diputus (Cut-Off)');
+  pushPhoneNotification(room.id, room.meter.powerOn ? 'Listrik Kamar Aktif' : 'Listrik Kamar Terputus', room.meter.powerOn ? 'Aliran listrik Smart Meter kembali menyala.' : 'Aliran listrik kamar diputus sementara oleh pengelola.', room.meter.powerOn ? 'success' : 'warning');
+  showGlobalToast(`Smart Meter Kamar ${room.number}: ${room.meter.powerOn ? 'ON' : 'CUT-OFF'}.`, room.meter.powerOn ? 'success' : 'warning');
+  renderAll();
+}
+
+function generateEmergencyOTP(roomId) {
+  const room = getRoom(roomId);
+  if (!room) return;
+  const pin = String(100000 + Math.floor(Math.random() * 899999));
+  state.emergencyOtps.unshift({ roomId, pin, expiresAtLabel: '15 menit · 1x pakai', active: true });
+  addAccessLog(room.id, 'Admin Kos', 'Emergency OTP', 'Berhasil', `OTP dibuat: ${pin}`);
+  showGlobalToast(`Emergency OTP Kmr ${room.number}: ${pin} (bisa dicoba di Keypad!)`, 'info');
+  renderAll();
+}
+
+function toggleDND(roomId) {
+  const room = getRoom(roomId);
+  if (!room) return;
+  room.lock.isDnd = !room.lock.isDnd;
+  addAccessLog(room.id, room.tenant.name, 'Privasi DND', 'Berhasil', room.lock.isDnd ? 'Deadbolt dalam aktif' : 'Deadbolt dalam nonaktif');
+  showGlobalToast(`Kamar ${room.number}: Mode Privasi (DND) ${room.lock.isDnd ? 'AKTIF' : 'NONAKTIF'}.`, 'info');
+  renderAll();
+}
+
+function triggerSOS(roomId) {
+  const room = getRoom(roomId);
+  if (!room) return;
+  addAlert('error', 'sos', room.id, `DARURAT SOS dari Kamar ${room.number} (${room.tenant.name})!`, 'Penghuni menekan tombol Panic/SOS dari Aplikasi HP. Segera periksa lokasi atau hubungi penghuni.');
+  addAccessLog(room.id, room.tenant.name, 'SOS Panic', 'Berhasil', 'Alarm darurat dikirim ke Dashboard');
+  showGlobalToast(`ALARM DARURAT SOS diterima dari Kamar ${room.number}!`, 'error');
+  renderAll();
+}
+
+function toggleGateLockdown() {
+  state.mainGate.lockdown = !state.mainGate.lockdown;
+  if (state.mainGate.lockdown) state.mainGate.lockState = 'locked';
+  addAccessLog('GATE', 'Admin Kos', 'Gate Lockdown', 'Berhasil', state.mainGate.lockdown ? 'Gerbang dikunci total' : 'Lockdown gerbang dicabut');
+  pushPhoneNotification('ALL', state.mainGate.lockdown ? 'Gerbang Utama Lockdown' : 'Gerbang Utama Normal', state.mainGate.lockdown ? 'Akses gerbang utama dibatasi sementara oleh pengelola.' : 'Akses gerbang utama kembali normal.', state.mainGate.lockdown ? 'warning' : 'success');
+  showGlobalToast(`Lockdown Gerbang Utama: ${state.mainGate.lockdown ? 'AKTIF' : 'NONAKTIF'}.`, state.mainGate.lockdown ? 'error' : 'success');
+  renderAll();
+}
+
+/* --- Guest Pass, Maintenance, Broadcast, Check-In --- */
+function createGuestPassFromPhone(e) {
+  e.preventDefault();
+  const name = document.getElementById('gp-name').value.trim();
+  const scope = document.getElementById('gp-scope').value;
+  const dur = document.getElementById('gp-dur').value;
+  if (!name) return;
+
+  const pin = String(100000 + Math.floor(Math.random() * 899999));
+  const gp = {
+    id: 'GP-' + Math.floor(100 + Math.random() * 899),
+    roomId: state.phoneRoomId,
+    guestName: name,
+    scope,
+    pin,
+    expiresLabel: `Aktif · ${dur}`,
+    active: true,
+    createdAt: nowTime().slice(0, 5)
+  };
+  state.guestPasses.unshift(gp);
+  addAccessLog(scope === 'gate' ? 'GATE' : state.phoneRoomId, getRoom(state.phoneRoomId).tenant.name, 'Buat Guest Pass', 'Berhasil', `${name} (PIN ${pin})`);
+  showGlobalToast(`Guest Pass dibuat untuk ${name} (PIN ${pin}). Bisa langsung dicoba di Keypad!`, 'success');
+  renderAll();
+  openGuestQRModal(gp.id);
+}
+
+function revokeGuestPass(id) {
+  const gp = state.guestPasses.find(g => g.id === id);
+  if (!gp) return;
+  gp.active = false;
+  showGlobalToast(`Akses Guest Pass ${gp.guestName} (PIN ${gp.pin}) telah dicabut.`, 'warning');
+  renderAll();
+}
+
+function submitTicketFromPhone(e) {
+  e.preventDefault();
+  const cat = document.getElementById('tkt-cat').value;
+  const title = document.getElementById('tkt-title').value.trim();
+  const allowEntry = document.getElementById('tkt-allow').checked;
+  if (!title) return;
+
+  const tkt = {
+    id: 'TKT-' + Math.floor(405 + Math.random() * 590),
+    roomId: state.phoneRoomId,
+    category: cat,
+    title,
+    allowEntry,
+    status: 'open',
+    techName: null,
+    techPin: null,
+    createdAt: nowTime().slice(0, 5)
+  };
+  state.tickets.unshift(tkt);
+  showGlobalToast(`Tiket baru ${tkt.id} dari Kmr ${state.phoneRoomId} masuk ke Dashboard Maintenance!`, 'info');
+  renderAll();
+}
+
+function assignTechnician(ticketId) {
+  const tkt = state.tickets.find(t => t.id === ticketId);
+  if (!tkt) return;
+  const pin = String(700000 + Math.floor(Math.random() * 299999));
+  tkt.status = 'assigned';
+  tkt.techName = tkt.category === 'AC' ? 'Pak Hendra (Teknisi AC)' : tkt.category === 'Listrik' ? 'Mas Agung (Teknisi Listrik)' : 'Pak Joko (Teknisi Gedung)';
+  tkt.techPin = pin;
+  addAccessLog(tkt.roomId, 'Admin Kos', 'Dispatch Teknisi', 'Berhasil', `PIN Sementara ${pin} diterbitkan (${tkt.id})`);
+  pushPhoneNotification(tkt.roomId, 'Teknisi Ditugaskan', `${tkt.techName} menangani ${tkt.id}. PIN akses sementara: ${pin}.`, 'info');
+  showGlobalToast(`${tkt.techName} ditugaskan ke Kmr ${tkt.roomId} · PIN Teknisi: ${pin}`, 'success');
+  renderAll();
+}
+
+function completeTicket(ticketId) {
+  const tkt = state.tickets.find(t => t.id === ticketId);
+  if (!tkt) return;
+  tkt.status = 'done';
+  tkt.techPin = null;
+  pushPhoneNotification(tkt.roomId, 'Perbaikan Selesai', `Tiket ${tkt.id} (${tkt.title}) selesai & PIN teknisi otomatis dicabut.`, 'success');
+  showGlobalToast(`Tiket ${tkt.id} selesai. PIN sementara teknisi dicabut otomatis.`, 'success');
+  renderAll();
+}
+
+function sendBroadcast(e) {
+  e.preventDefault();
+  const title = document.getElementById('bc-title').value.trim();
+  const category = document.getElementById('bc-cat').value;
+  const message = document.getElementById('bc-msg').value.trim();
+  if (!title || !message) return;
+
+  state.broadcasts.unshift({
+    id: 'BC-' + Date.now(),
+    title,
+    category,
+    message,
+    time: 'Baru saja · ' + nowTime().slice(0,5)
+  });
+  pushPhoneNotification('ALL', `Pengumuman: ${title}`, message, category === 'Penting' ? 'warning' : 'info');
+  showGlobalToast(`Broadcast "${title}" terkirim ke seluruh aplikasi HP penghuni!`, 'success');
+  renderAll();
+}
+
+function sendBillReminder(roomId) {
+  const room = getRoom(roomId);
+  if (!room || !room.invoice) return;
+  const tot = getInvoiceTotal(room.invoice);
+  pushPhoneNotification(room.id, 'Pengingat Tagihan Kos', `Tagihan ${room.invoice.month} sebesar ${fmtRp(tot)} menunggu pembayaran. Klik tab Tagihan untuk bayar QRIS.`, 'warning');
+  showGlobalToast(`Reminder tagihan dikirim ke HP ${room.tenant.name} (Kmr ${room.number}).`, 'info');
+}
+
+function submitCheckIn(e, roomId) {
+  e.preventDefault();
+  const room = getRoom(roomId);
+  if (!room) return;
+  const name = document.getElementById('ci-name').value.trim();
+  const phone = document.getElementById('ci-phone').value.trim() || '0812-0000-1234';
+  const plate = document.getElementById('ci-plate').value.trim() || 'B 9999 NEW';
+  const pin = document.getElementById('ci-pin').value.trim() || '654321';
+  if (!name) return;
+
+  room.status = 'occupied';
+  room.tenant = { name, phone, plate, deposit: 1000000, checkIn: '15 Des 2026', contractEnd: '15 Des 2027', verified: true };
+  room.lock.pin = pin.slice(0, 6).padEnd(6, '0');
+  room.lock.isSuspended = false;
+  room.lock.isDnd = false;
+  room.lock.tamperLockdown = false;
+  room.meter.powerOn = true;
+  room.meter.kwhMonth = 12;
+  room.meter.currentWatt = 190;
+  room.meter.dailyHistory = [1.5, 2.0, 2.1, 1.8, 2.4, 2.2, 2.0];
+  room.invoice = {
+    id: 'INV-202612-' + room.number,
+    month: 'Desember 2026',
+    rent: room.monthlyPrice,
+    electricity: 20400,
+    water: 50000,
+    addon: 0,
+    addonLabel: '-',
+    penalty: 0,
+    status: 'paid',
+    dueDate: '15 Des 2026',
+    paidAt: 'Check-In Lunas'
+  };
+
+  addAccessLog(room.id, 'Admin Kos', 'Check-In Baru', 'Berhasil', `Digital Key aktif untuk ${name}`);
+  state.phoneRoomId = room.id;
+  closeDashModal();
+  showGlobalToast(`${name} berhasil Check-In ke Kamar ${room.number}! Simulator HP dialihkan ke akun barunya.`, 'success');
+  pushPhoneNotification(room.id, 'Selamat Datang di KostOS!', `Digital Key Kamar ${room.number} Anda sudah aktif (PIN: ${room.lock.pin}).`, 'success');
+  renderAll();
+}
+
+function resolveAlert(alertId) {
+  const a = state.alerts.find(x => x.id === alertId);
+  if (!a) return;
+  a.resolved = true;
+  if (a.type === 'tamper') resetTamperLockdown(a.roomId);
+  else if (a.type === 'door_ajar') {
+    const r = getRoom(a.roomId);
+    if (r) { r.lock.doorAjar = false; r.lock.lockState = 'locked'; }
+    renderAll();
+  } else if (a.type === 'low_battery') {
+    const r = getRoom(a.roomId);
+    if (r) r.lock.batteryPct = 100;
+    showGlobalToast(`Baterai Smart Lock Kmr ${a.roomId} ditandai sudah diganti (100%).`, 'success');
+    renderAll();
+  } else {
+    showGlobalToast(`Alert "${a.title}" ditandai selesai ditangani.`, 'success');
+    renderAll();
+  }
+}
+
+function resolveAlertsByType(roomId, type) {
+  state.alerts.forEach(a => {
+    if (a.roomId === roomId && a.type === type) a.resolved = true;
+  });
+}
+
+/* --- Demo Scenario Triggers --- */
+function runScenarioOverdue() {
+  state.phoneRoomId = '104';
+  state.phoneTab = 'lock';
+  state.phoneDoorTarget = 'room';
+  state.selectedFloor = 1;
+  triggerOverdueH7('104');
+}
+
+function runScenarioTamper() {
+  state.phoneRoomId = '101';
+  state.keypadTarget = 'room';
+  state.selectedFloor = 1;
+  const r = getRoom('101');
+  r.lock.wrongAttempts = 2;
+  state.keypadInput = '999999';
+  keypadSubmit();
+}
+
+function runScenarioDoorAjar() {
+  const r = getRoom('201');
+  state.selectedFloor = 2;
+  r.lock.lockState = 'unlocked';
+  r.lock.doorAjar = true;
+  addAlert('warning', 'door_ajar', '201', 'Pintu Kamar 201 Terbuka > 5 Menit!', 'Sensor magnetik mendeteksi daun pintu belum tertutup rapat.');
+  pushPhoneNotification('201', 'Pintu Belum Tertutup!', 'Sensor pintu Kamar 201 mendeteksi pintu masih terbuka > 5 menit.', 'warning');
+  showGlobalToast('Simulasi Door-Ajar: Sensor pintu Kamar 201 mengirim peringatan!', 'warning');
+  renderAll();
+}
+
+function runScenarioLowBattery() {
+  const r = getRoom('102');
+  r.lock.batteryPct = 11;
+  addAlert('warning', 'low_battery', '102', 'Baterai Smart Lock Kmr 102 Kritis (11%)', 'Segera ganti baterai sebelum perangkat offline.');
+  pushPhoneNotification('102', 'Baterai Kunci Pintu Lemah', 'Baterai Smart Lock Kamar 102 tersisa 11%. Pengelola telah diberi tahu.', 'warning');
+  showGlobalToast('Baterai Smart Lock Kamar 102 turun ke 11%!', 'warning');
+  renderAll();
+}
+
+function focusOverdueRoomOnPhone() {
+  state.phoneRoomId = '203';
+  state.phoneTab = 'lock';
+  state.phoneDoorTarget = 'room';
+  state.selectedFloor = 2;
+  state.dashTab = 'floorplan';
+  renderAll();
+  showGlobalToast('HP dialihkan ke Kamar 203 (Terkunci H+7). Klik "Bayar Tagihan" di HP untuk melihat Auto-Unlock!', 'info');
+}
+
+function resetDemo() {
+  Object.keys(relockTimers).forEach(k => clearInterval(relockTimers[k]));
+  relockTimers = {};
+  state = makeInitialState();
+  closeDashModal();
+  closePhoneModal();
+  renderAll();
+  showGlobalToast('Seluruh ekosistem KostOS dikembalikan ke state awal.', 'info');
+}
+
+/* ============================================================================
+   5. NAVIGATION & LAYOUT CONTROLS
+   ============================================================================ */
+
+function setLayoutMode(mode) {
+  state.layoutMode = mode;
+  renderLayoutMode();
+}
+
+function toggleScenarioBar() {
+  state.scenarioBarOpen = !state.scenarioBarOpen;
+  document.getElementById('scenario-bar').classList.toggle('hidden', !state.scenarioBarOpen);
+}
+
+function setDashTab(tab) {
+  state.dashTab = tab;
+  renderDashboard();
+}
+
+function setFloor(fl) {
+  state.selectedFloor = fl;
+  renderDashboard();
+}
+
+function switchPhoneRoom(roomId) {
+  state.phoneRoomId = roomId;
+  state.keypadInput = '';
+  const r = getRoom(roomId);
+  state.keypadDisplay = r && r.lock.isSuspended ? 'AKSES DITANGGUHKAN' : r && r.lock.tamperLockdown ? 'LOCKDOWN TAMPER!' : `KMR ${roomId} · READY`;
+  state.keypadLed = r && (r.lock.isSuspended || r.lock.tamperLockdown) ? 'err' : 'idle';
+  renderPhone();
+  renderHardwareDock();
+}
+
+function setPhoneTab(tab) {
+  state.phoneTab = tab;
+  renderPhone();
+}
+
+function setPhoneDoorTarget(target) {
+  state.phoneDoorTarget = target;
+  renderPhone();
+}
+
+function setKeypadTarget(target) {
+  state.keypadTarget = target;
+  state.keypadInput = '';
+  state.keypadDisplay = target === 'gate' ? 'GERBANG · READY' : `KMR ${state.phoneRoomId} · READY`;
+  state.keypadLed = 'idle';
+  renderHardwareDock();
+}
+
+function renderLayoutMode() {
+  const dash = document.getElementById('dashboard-pane');
+  const phone = document.getElementById('phone-pane');
+  const grid = document.getElementById('workspace-grid');
+
+  ['split', 'dashboard', 'phone'].forEach(m => {
+    const btn = document.getElementById('mode-' + m);
+    if (m === state.layoutMode) {
+      btn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition whitespace-nowrap';
+    } else {
+      btn.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition whitespace-nowrap';
+    }
+  });
+
+  if (state.layoutMode === 'split') {
+    dash.classList.remove('hidden');
+    phone.classList.remove('hidden');
+    dash.className = 'xl:col-span-8 flex flex-col gap-3 min-w-0';
+    phone.className = 'xl:col-span-4 flex flex-col gap-4 min-w-0 xl:sticky xl:top-20';
+    grid.className = 'flex-1 grid grid-cols-1 xl:grid-cols-12 gap-4 p-3 sm:p-4 max-w-[1680px] w-full mx-auto items-start';
+  } else if (state.layoutMode === 'dashboard') {
+    dash.classList.remove('hidden');
+    phone.classList.add('hidden');
+    dash.className = 'col-span-12 flex flex-col gap-3 min-w-0';
+    grid.className = 'flex-1 grid grid-cols-12 gap-4 p-3 sm:p-4 max-w-[1440px] w-full mx-auto items-start';
+  } else {
+    dash.classList.add('hidden');
+    phone.classList.remove('hidden');
+    phone.className = 'col-span-12 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto w-full items-start';
+    grid.className = 'flex-1 grid grid-cols-12 gap-4 p-3 sm:p-4 w-full mx-auto items-start';
+  }
+}
+
+/* ============================================================================
+   6. RENDERERS: WEB DASHBOARD PENGELOLA
+   ============================================================================ */
+
+function renderDashboard() {
+  const openTickets = state.tickets.filter(t => t.status !== 'done').length;
+  const unresolvedAlerts = state.alerts.filter(a => !a.resolved).length;
+  const unpaidCount = state.rooms.filter(r => r.invoice && r.invoice.status !== 'paid').length;
+
+  const tabs = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'floorplan', label: 'Denah Kos' },
+    { id: 'security', label: 'Security & Akses', badge: unresolvedAlerts > 0 ? unresolvedAlerts : null, badgeCls: 'badge-error' },
+    { id: 'billing', label: 'Billing & Kas', badge: unpaidCount > 0 ? unpaidCount : null, badgeCls: 'badge-warning' },
+    { id: 'utility', label: 'IoT Listrik' },
+    { id: 'maintenance', label: 'Maintenance', badge: openTickets > 0 ? openTickets : null, badgeCls: 'badge-primary' },
+    { id: 'broadcast', label: 'Broadcast' }
+  ];
+
+  document.getElementById('dash-nav').innerHTML = tabs.map(t => {
+    const active = state.dashTab === t.id;
+    return `
+      <button onclick="setDashTab('${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition shrink-0 ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]'}">
+        <span>${t.label}</span>
+        ${t.badge ? `<span class="${active ? 'bg-white/20 text-white' : t.badgeCls} px-1.5 py-0.2 rounded-full text-xs font-bold">${t.badge}</span>` : ''}
+      </button>
+    `;
+  }).join('');
+
+  // Urgent banner for Tamper / SOS / Gate Lockdown
+  const urgentAlerts = state.alerts.filter(a => !a.resolved && (a.type === 'tamper' || a.type === 'sos'));
+  const banner = document.getElementById('dash-urgent-banner');
+  if (urgentAlerts.length > 0 || state.mainGate.lockdown) {
+    banner.classList.remove('hidden');
+    banner.innerHTML = `
+      <div class="rounded-xl p-3 surface-tint-error border flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-[var(--error)] pulse-ring shrink-0"></span>
+          <div class="min-w-0">
+            <p class="font-bold text-[var(--error)]">${urgentAlerts.length > 0 ? urgentAlerts[0].title : 'LOCKDOWN GERBANG UTAMA AKTIF'}</p>
+            <p class="text-[var(--muted-foreground)] truncate">${urgentAlerts.length > 0 ? urgentAlerts[0].detail : 'Semua akses gerbang non-admin diblokir sementara.'}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          ${urgentAlerts.length > 0 ? `<button onclick="resolveAlert('${urgentAlerts[0].id}')" class="px-2.5 py-1 rounded-lg bg-[var(--error)] text-white font-semibold">Tangani / Reset</button>` : ''}
+          ${state.mainGate.lockdown ? `<button onclick="toggleGateLockdown()" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold">Buka Lockdown Gerbang</button>` : ''}
+        </div>
+      </div>
+    `;
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  const container = document.getElementById('dash-content');
+  if (state.dashTab === 'overview') container.innerHTML = renderDashOverview();
+  else if (state.dashTab === 'floorplan') container.innerHTML = renderDashFloorplan();
+  else if (state.dashTab === 'security') container.innerHTML = renderDashSecurity();
+  else if (state.dashTab === 'billing') container.innerHTML = renderDashBilling();
+  else if (state.dashTab === 'utility') container.innerHTML = renderDashUtility();
+  else if (state.dashTab === 'maintenance') container.innerHTML = renderDashMaintenance();
+  else if (state.dashTab === 'broadcast') container.innerHTML = renderDashBroadcast();
+}
+
+function renderDashOverview() {
+  const kpi = computeKPIs();
+  const activeAlerts = state.alerts.filter(a => !a.resolved);
+  const vacantRooms = state.rooms.filter(r => r.status === 'vacant');
+  const vacantLabel = vacantRooms.length > 0
+    ? `${vacantRooms.length} kamar siap huni (${vacantRooms.map(r => r.number).join(', ')})`
+    : 'Semua kamar terisi penuh (100%)';
+
+  return `
+    <!-- 4 KPI Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)] font-medium">Okupansi Kamar</p>
+        <div class="mt-1.5 flex items-baseline justify-between">
+          <span class="text-xl font-bold tabular-nums">${kpi.occupiedCount}/${kpi.totalRooms}</span>
+          <span class="badge-success px-2 py-0.5 rounded-full text-xs font-semibold">${kpi.occupancyPct}%</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">${vacantLabel}</p>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)] font-medium">Pemasukan Bulan Ini</p>
+        <div class="mt-1.5 font-bold text-lg tabular-nums text-[var(--success)]">${fmtRp(kpi.collected)}</div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">Auto-sync dari QRIS HP</p>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)] font-medium">Tunggakan Aktif</p>
+        <div class="mt-1.5 font-bold text-lg tabular-nums ${kpi.unpaid > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]'}">${fmtRp(kpi.unpaid)}</div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">${kpi.unpaid > 0 ? 'Auto-Lock aktif untuk H+7' : 'Semua tagihan lunas!'}</p>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)] font-medium">IoT Lock & Daya</p>
+        <div class="mt-1.5 flex items-baseline justify-between">
+          <span class="text-xl font-bold tabular-nums">${kpi.onlineLocks}/${kpi.totalLocks}</span>
+          <span class="badge-primary px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums">${kpi.totalWatt} W</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">Gateway Wi-Fi/BLE Online</p>
+      </div>
+    </div>
+
+    <!-- Main 2-column Overview Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Quick Floor Status Snapshot -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-semibold text-sm">Status Seluruh Kamar (Real-Time)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Klik kamar untuk Remote Lock, Cut-Off Listrik, atau Check-In</p>
+          </div>
+          <button onclick="setDashTab('floorplan')" class="text-xs text-[var(--primary)] font-semibold hover:underline whitespace-nowrap">Buka Denah →</button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          ${state.rooms.map(r => {
+            const b = getRoomBadgeInfo(r);
+            const isSelectedOnPhone = state.phoneRoomId === r.id;
+            return `
+              <button onclick="openRoomInspector('${r.id}')" class="text-left p-2.5 rounded-xl border transition hover:opacity-95 ${b.surface || 'border-[var(--border)] bg-[var(--sidebar)]'} ${isSelectedOnPhone ? 'ring-2 ring-[var(--primary)]' : ''}">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-bold text-sm tabular-nums">Kmr ${r.number}</span>
+                  <span class="text-xs">${r.lock.lockState === 'unlocked' ? '🔓' : r.lock.isSuspended || r.lock.tamperLockdown ? '🚫' : '🔒'}</span>
+                </div>
+                <p class="text-xs truncate mt-0.5 ${r.tenant ? 'text-[var(--foreground)]' : 'text-[var(--muted-foreground)] italic'}">${r.tenant ? r.tenant.name : 'Kosong · Check-In'}</p>
+                <div class="mt-2 flex items-center justify-between gap-1">
+                  <span class="${b.cls} px-1.5 py-0.5 rounded text-xs font-medium truncate">${b.label}</span>
+                  <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${r.meter.powerOn ? r.meter.currentWatt + 'W' : 'OFF'}</span>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Right Column: Alerts + Live Feed -->
+      <div class="lg:col-span-5 space-y-3">
+        <!-- Active Alerts -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-sm">Peringatan Keamanan & IoT</h2>
+            <span class="${activeAlerts.length > 0 ? 'badge-error' : 'badge-success'} px-2 py-0.5 rounded-full text-xs font-semibold">${activeAlerts.length} Aktif</span>
+          </div>
+          ${activeAlerts.length === 0 ? `
+            <p class="text-xs text-[var(--muted-foreground)] py-3 text-center">Semua perangkat aman & tidak ada peringatan aktif.</p>
+          ` : activeAlerts.map(a => `
+            <div class="p-2.5 rounded-lg border ${a.severity === 'error' ? 'surface-tint-error' : 'surface-tint-warning'} space-y-1.5 text-xs">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-semibold">${a.title}</span>
+                <span class="text-[var(--muted-foreground)] tabular-nums shrink-0">${a.time}</span>
+              </div>
+              <p class="text-[var(--muted-foreground)]">${a.detail}</p>
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="resolveAlert('${a.id}')" class="px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] font-semibold">
+                  ${a.type === 'tamper' ? 'Reset Lockdown' : a.type === 'low_battery' ? 'Tandai Ganti Baterai' : 'Selesaikan'}
+                </button>
+                <button onclick="openRoomInspector('${a.roomId}')" class="text-[var(--primary)] font-medium hover:underline">Inspeksi Kmr ${a.roomId}</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Live Activity Stream -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-sm">Live Telemetry & Access Feed</h2>
+            <button onclick="setDashTab('security')" class="text-xs text-[var(--primary)] font-medium hover:underline">Semua Log</button>
+          </div>
+          <div class="space-y-2 max-h-[250px] overflow-y-auto pr-1">
+            ${state.accessLogs.slice(0, 7).map(l => `
+              <div class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--border)] last:border-0 text-xs">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-semibold">${l.roomId === 'GATE' ? 'Gerbang' : 'Kmr ' + l.roomId}</span>
+                    <span class="text-[var(--muted-foreground)]">·</span>
+                    <span class="truncate">${l.actor}</span>
+                  </div>
+                  <p class="text-[var(--muted-foreground)] mt-0.5">${l.method} ${l.note ? '— ' + l.note : ''}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="${l.result === 'Berhasil' ? 'badge-success' : 'badge-error'} px-1.5 py-0.5 rounded text-xs font-medium">${l.result}</span>
+                  <div class="text-[var(--muted-foreground)] tabular-nums mt-0.5">${l.time}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDashFloorplan() {
+  const floorRooms = state.rooms.filter(r => r.floor === state.selectedFloor);
+  return `
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-semibold text-base">Denah Interaktif KostOS</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Klik unit kamar untuk kontrol Smart Lock, Smart Meter, atau Check-In penghuni baru</p>
+        </div>
+        <div class="flex items-center gap-1 bg-[var(--sidebar)] p-1 rounded-lg border border-[var(--border)]">
+          ${[1, 2, 3].map(f => `
+            <button onclick="setFloor(${f})" class="px-3 py-1 rounded-md text-xs font-semibold transition ${state.selectedFloor === f ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">Lantai ${f}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="badge-success px-2 py-0.5 rounded-full">Lunas · Normal</span>
+        <span class="badge-warning px-2 py-0.5 rounded-full">Grace Period / Peringatan</span>
+        <span class="badge-error px-2 py-0.5 rounded-full">Auto-Locked H+7 / Tamper</span>
+        <span class="badge-primary px-2 py-0.5 rounded-full">Privasi DND / Maintenance</span>
+        <span class="badge-muted px-2 py-0.5 rounded-full">Kosong</span>
+      </div>
+
+      <!-- Architectural Floor Blueprint -->
+      <div class="p-4 rounded-2xl bg-[var(--sidebar)] border border-[var(--border)] space-y-4">
+        <!-- Main Gate Bar on Floor 1 -->
+        ${state.selectedFloor === 1 ? `
+          <div class="p-3 rounded-xl border ${state.mainGate.lockdown ? 'surface-tint-error' : state.mainGate.lockState === 'unlocked' ? 'surface-tint-success' : 'bg-[var(--card)] border-[var(--border)]'} flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-base">
+                ${state.mainGate.lockdown ? '🚨' : state.mainGate.lockState === 'unlocked' ? '🔓' : '🚪'}
+              </div>
+              <div>
+                <div class="font-semibold text-sm flex items-center gap-2">
+                  Gerbang Utama & Area Parkir
+                  <span class="${state.mainGate.lockdown ? 'badge-error' : state.mainGate.lockState === 'unlocked' ? 'badge-success' : 'badge-muted'} px-2 py-0.5 rounded-full text-xs">
+                    ${state.mainGate.lockdown ? 'LOCKDOWN' : state.mainGate.lockState === 'unlocked' ? 'TERBUKA' : 'TERKUNCI'}
+                  </span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]">Smart Gate Controller · UPS 100% · Terhubung ke Guest & Courier Pass</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="attemptUnlock('GATE', 'Admin Kos', 'Remote Admin', true)" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Buka Gerbang</button>
+              <button onclick="toggleGateLockdown()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold ${state.mainGate.lockdown ? 'text-[var(--success)]' : 'text-[var(--error)]'}">
+                ${state.mainGate.lockdown ? 'Cabut Lockdown' : 'Lockdown'}
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Rooms Grid (2 columns separated by corridor) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${floorRooms.map(r => {
+            const b = getRoomBadgeInfo(r);
+            const isPhoneActive = state.phoneRoomId === r.id;
+            return `
+              <div class="rounded-2xl border p-4 transition flex flex-col justify-between gap-3 ${b.surface || 'bg-[var(--card)] border-[var(--border)]'} ${isPhoneActive ? 'ring-2 ring-[var(--primary)]' : ''}">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-base tabular-nums">Kamar ${r.number}</span>
+                      <span class="text-xs text-[var(--muted-foreground)]">${r.type}</span>
+                    </div>
+                    <p class="text-xs font-medium mt-0.5 ${r.tenant ? '' : 'text-[var(--muted-foreground)] italic'}">
+                      ${r.tenant ? r.tenant.name + ' · ' + r.tenant.plate : 'Unit Kosong — Siap Check-In'}
+                    </p>
+                  </div>
+                  <span class="${b.cls} px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap">${b.label}</span>
+                </div>
+
+                <!-- Live IoT Telemetry Strip -->
+                <div class="grid grid-cols-3 gap-2 text-xs bg-[var(--background)]/70 rounded-xl p-2 border border-[var(--border)]">
+                  <div>
+                    <span class="text-[var(--muted-foreground)] block">Smart Lock</span>
+                    <span class="font-semibold">${r.lock.lockState === 'unlocked' ? '🔓 Terbuka' : r.lock.tamperLockdown ? '🚨 Lockdown' : r.lock.isSuspended ? '⛔ Ditahan' : '🔒 Terkunci'}</span>
+                  </div>
+                  <div>
+                    <span class="text-[var(--muted-foreground)] block">Baterai</span>
+                    <span class="font-semibold tabular-nums ${r.lock.batteryPct <= 20 ? 'text-[var(--error)]' : ''}">${r.lock.batteryPct}%</span>
+                  </div>
+                  <div>
+                    <span class="text-[var(--muted-foreground)] block">Listrik</span>
+                    <span class="font-semibold tabular-nums ${!r.meter.powerOn ? 'text-[var(--error)]' : ''}">${r.meter.powerOn ? r.meter.currentWatt + ' W' : 'CUT-OFF'}</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="openRoomInspector('${r.id}')" class="flex-1 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-semibold">
+                    ${r.status === 'vacant' ? '+ Check-In Penghuni' : 'Inspeksi & Kontrol'}
+                  </button>
+                  ${r.status === 'occupied' ? `
+                    <button onclick="switchPhoneRoom('${r.id}'); showGlobalToast('HP dialihkan ke Kamar ${r.number} (${r.tenant.name})', 'info');" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap">
+                      Buka di HP
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="text-center text-xs text-[var(--muted-foreground)] py-1 border-t border-dashed border-[var(--border)]">
+          Koridor Lantai ${state.selectedFloor} · Wi-Fi Mesh AP-${state.selectedFloor} Online · CCTV Koridor Aktif
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDashSecurity() {
+  const activePasses = state.guestPasses.filter(g => g.active);
+  const filteredLogs = state.accessLogs.filter(l => {
+    if (state.logFilterRoom !== 'all' && l.roomId !== state.logFilterRoom) return false;
+    if (state.logFilterMethod !== 'all' && !l.method.toLowerCase().includes(state.logFilterMethod)) return false;
+    return true;
+  });
+
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Auto-Lock Policy Engine -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h2 class="font-semibold text-sm">Auto-Lock Policy Engine</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Aturan otomatis yang mengendalikan semua Smart Lock & Aplikasi HP</p>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] cursor-pointer">
+            <div>
+              <div class="font-semibold">Auto-Suspend Kunci saat H+7</div>
+              <div class="text-[var(--muted-foreground)]">Tangguhkan HP App & PIN jika nunggak 7 hari</div>
+            </div>
+            <input type="checkbox" ${state.policies.autoSuspendH7 ? 'checked' : ''} onchange="state.policies.autoSuspendH7 = this.checked; showGlobalToast('Policy Auto-Suspend H+7: ' + (this.checked ? 'AKTIF' : 'OFF'), 'info');" class="w-4 h-4 accent-[var(--primary)]" />
+          </label>
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] cursor-pointer">
+            <div>
+              <div class="font-semibold">Curfew / Jam Malam Alert (${state.policies.curfewHour})</div>
+              <div class="text-[var(--muted-foreground)]">Tandai akses tamu di atas jam malam</div>
+            </div>
+            <input type="checkbox" ${state.policies.curfewAlertEnabled ? 'checked' : ''} onchange="state.policies.curfewAlertEnabled = this.checked;" class="w-4 h-4 accent-[var(--primary)]" />
+          </label>
+          <div class="flex items-center justify-between p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)]">
+            <div>
+              <div class="font-semibold">Batas Salah PIN (Tamper)</div>
+              <div class="text-[var(--muted-foreground)]">Otomatis Lockdown setelah salah berturut</div>
+            </div>
+            <span class="badge-error px-2 py-0.5 rounded font-bold">${state.policies.maxWrongPin}x</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)]">
+            <div>
+              <div class="font-semibold">Durasi Auto-Relock</div>
+              <div class="text-[var(--muted-foreground)]">Pintu mengunci sendiri setelah dibuka</div>
+            </div>
+            <span class="badge-primary px-2 py-0.5 rounded font-bold">${state.policies.autoRelockSeconds} detik</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Guest & Courier Passes -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-semibold text-sm">Akses Tamu & Kurir Aktif (Guest Pass)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Dibuat penghuni dari HP · Langsung aktif di Keypad Gerbang/Kamar</p>
+          </div>
+          <span class="badge-primary px-2 py-0.5 rounded-full text-xs font-semibold">${activePasses.length} Aktif</span>
+        </div>
+
+        ${activePasses.length === 0 ? `<p class="text-xs text-[var(--muted-foreground)] py-4 text-center">Belum ada Guest Pass aktif. Coba buat dari tab Tamu di HP Penghuni!</p>` : `
+          <div class="space-y-2">
+            ${activePasses.map(g => `
+              <div class="p-2.5 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-semibold">${g.guestName} <span class="text-[var(--muted-foreground)] font-normal">· Kmr ${g.roomId}</span></div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">
+                    PIN: <span class="font-mono font-bold text-[var(--foreground)]">${g.pin}</span> ·
+                    Akses: ${g.scope === 'gate' ? 'Gerbang Utama' : 'Gerbang & Kamar'} · ${g.expiresLabel}
+                  </div>
+                </div>
+                <button onclick="revokeGuestPass('${g.id}')" class="px-2.5 py-1 rounded-lg badge-error font-semibold hover:opacity-90">Cabut Akses</button>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+
+    <!-- Full Access Audit Log -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-semibold text-sm">Audit Log Akses Terpusat</h2>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select onchange="state.logFilterRoom = this.value; renderDashboard();" class="bg-[var(--sidebar)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs">
+            <option value="all" ${state.logFilterRoom === 'all' ? 'selected' : ''}>Semua Pintu</option>
+            <option value="GATE" ${state.logFilterRoom === 'GATE' ? 'selected' : ''}>Gerbang Utama</option>
+            ${state.rooms.map(r => `<option value="${r.id}" ${state.logFilterRoom === r.id ? 'selected' : ''}>Kamar ${r.number}</option>`).join('')}
+          </select>
+          <select onchange="state.logFilterMethod = this.value; renderDashboard();" class="bg-[var(--sidebar)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs">
+            <option value="all" ${state.logFilterMethod === 'all' ? 'selected' : ''}>Semua Metode</option>
+            <option value="hp" ${state.logFilterMethod === 'hp' ? 'selected' : ''}>HP App</option>
+            <option value="keypad" ${state.logFilterMethod === 'keypad' ? 'selected' : ''}>Keypad PIN</option>
+            <option value="guest" ${state.logFilterMethod === 'guest' ? 'selected' : ''}>Guest Pass</option>
+            <option value="teknisi" ${state.logFilterMethod === 'teknisi' ? 'selected' : ''}>Teknisi PIN</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3">Waktu</th>
+              <th class="py-2 pr-3">Pintu</th>
+              <th class="py-2 pr-3">Pelaku</th>
+              <th class="py-2 pr-3">Metode</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2">Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredLogs.map(l => `
+              <tr class="border-b border-[var(--border)] last:border-0">
+                <td class="py-2 pr-3 font-mono tabular-nums text-[var(--muted-foreground)] whitespace-nowrap">${l.time}</td>
+                <td class="py-2 pr-3 font-semibold whitespace-nowrap">${l.roomId === 'GATE' ? 'Gerbang Utama' : 'Kmr ' + l.roomId}</td>
+                <td class="py-2 pr-3 whitespace-nowrap">${l.actor}</td>
+                <td class="py-2 pr-3 whitespace-nowrap">${l.method}</td>
+                <td class="py-2 pr-3 whitespace-nowrap"><span class="${l.result === 'Berhasil' ? 'badge-success' : 'badge-error'} px-1.5 py-0.5 rounded font-medium">${l.result}</span></td>
+                <td class="py-2 text-[var(--muted-foreground)]">${l.note}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderDashBilling() {
+  const kpi = computeKPIs();
+  const occupied = state.rooms.filter(r => r.status === 'occupied' && r.invoice);
+  const netCash = kpi.collected - state.operationalExpense;
+  const maxBar = Math.max(kpi.collected, state.operationalExpense, 1);
+  const incPct = Math.round((kpi.collected / maxBar) * 100);
+  const expPct = Math.round((state.operationalExpense / maxBar) * 100);
+
+  return `
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">Total Terkumpul (Des 2026)</p>
+        <p class="text-lg font-bold text-[var(--success)] tabular-nums mt-1">${fmtRp(kpi.collected)}</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">Menunggu Pembayaran</p>
+        <p class="text-lg font-bold ${kpi.unpaid > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]'} tabular-nums mt-1">${fmtRp(kpi.unpaid)}</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">Arus Kas Bersih (est. biaya ${fmtRp(state.operationalExpense)})</p>
+        <p class="text-lg font-bold tabular-nums mt-1">${fmtRp(netCash)}</p>
+      </div>
+    </div>
+
+    <!-- Simple Visual Cashflow Bar -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 text-xs">
+      <h2 class="font-semibold text-sm">Ringkasan Arus Kas Bulan Ini</h2>
+      <div class="space-y-2">
+        <div>
+          <div class="flex justify-between mb-1"><span>Pemasukan Sewa & Utilitas</span><span class="font-bold tabular-nums">${fmtRp(kpi.collected)}</span></div>
+          <div class="h-2.5 rounded-full bg-[var(--sidebar)] overflow-hidden"><div class="h-full rounded-full bg-[var(--success)]" style="width:${incPct}%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-1"><span>Biaya Operasional (Listrik Gedung, Wi-Fi, Kebersihan, Penjaga)</span><span class="font-bold tabular-nums">${fmtRp(state.operationalExpense)}</span></div>
+          <div class="h-2.5 rounded-full bg-[var(--sidebar)] overflow-hidden"><div class="h-full rounded-full bg-[var(--warning)]" style="width:${expPct}%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invoices Table -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-sm">Daftar Tagihan Penghuni (Sinkron QRIS & Auto-Lock)</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3">Kamar & Penghuni</th>
+              <th class="py-2 pr-3">Rincian (Sewa+Listrik+Air+Denda)</th>
+              <th class="py-2 pr-3">Total</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2 text-right">Aksi Cepat</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${occupied.map(r => {
+              const inv = r.invoice;
+              const tot = getInvoiceTotal(inv);
+              const badge = inv.status === 'paid'
+                ? `<span class="badge-success px-2 py-0.5 rounded-full font-semibold">Lunas</span>`
+                : inv.status === 'overdue_h7'
+                  ? `<span class="badge-error px-2 py-0.5 rounded-full font-semibold">Tunggak H+7 · Locked</span>`
+                  : `<span class="badge-warning px-2 py-0.5 rounded-full font-semibold">Grace H+2</span>`;
+              return `
+                <tr class="border-b border-[var(--border)] last:border-0">
+                  <td class="py-2.5 pr-3 whitespace-nowrap">
+                    <div class="font-semibold">Kmr ${r.number} · ${r.tenant.name}</div>
+                    <div class="text-[var(--muted-foreground)]">${inv.id}</div>
+                  </td>
+                  <td class="py-2.5 pr-3 text-[var(--muted-foreground)]">
+                    ${fmtRp(inv.rent)} + ${fmtRp(inv.electricity)} + ${fmtRp(inv.water)}${inv.addon ? ' + ' + fmtRp(inv.addon) : ''}${inv.penalty ? ` + <span class="text-[var(--error)] font-semibold">Denda ${fmtRp(inv.penalty)}</span>` : ''}
+                  </td>
+                  <td class="py-2.5 pr-3 font-bold tabular-nums whitespace-nowrap">${fmtRp(tot)}</td>
+                  <td class="py-2.5 pr-3 whitespace-nowrap">${badge}</td>
+                  <td class="py-2.5 text-right whitespace-nowrap space-x-1">
+                    ${inv.status !== 'paid' ? `
+                      <button onclick="sendBillReminder('${r.id}')" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--accent)] font-medium">Reminder HP</button>
+                      ${inv.status !== 'overdue_h7' ? `<button onclick="triggerOverdueH7('${r.id}')" class="px-2 py-1 rounded-md badge-error font-medium">Auto-Lock H+7</button>` : ''}
+                      <button onclick="payInvoiceQRIS('${r.id}', 'Konfirmasi Admin')" class="px-2 py-1 rounded-md badge-success font-medium">Tandai Lunas</button>
+                    ` : `<span class="text-[var(--muted-foreground)]">${inv.paidAt}</span>`}
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderDashUtility() {
+  return `
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div>
+        <h2 class="font-semibold text-sm">Smart Utility & IoT Telemetry per Kamar</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">Pantau konsumsi kWh, matikan saklar listrik jarak jauh (Cut-Off), dan cek baterai Smart Door Lock</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${state.rooms.map(r => `
+          <div class="p-3 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] flex flex-col gap-2 text-xs">
+            <div class="flex items-center justify-between">
+              <div class="font-semibold">Kamar ${r.number} <span class="text-[var(--muted-foreground)] font-normal">· ${r.tenant ? r.tenant.name : 'Kosong'}</span></div>
+              <span class="${r.meter.powerOn ? 'badge-success' : 'badge-error'} px-2 py-0.5 rounded-full font-semibold">${r.meter.powerOn ? 'LISTRIK ON' : 'CUT-OFF'}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <span class="text-[var(--muted-foreground)] block">Beban Saat Ini</span>
+                <span class="font-bold tabular-nums">${r.meter.currentWatt} W</span>
+              </div>
+              <div>
+                <span class="text-[var(--muted-foreground)] block">Bulan Ini</span>
+                <span class="font-bold tabular-nums">${r.meter.kwhMonth} kWh</span>
+              </div>
+              <div>
+                <span class="text-[var(--muted-foreground)] block">Baterai Lock</span>
+                <span class="font-bold tabular-nums ${r.lock.batteryPct <= 20 ? 'text-[var(--error)]' : ''}">${r.lock.batteryPct}%</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
+              <span class="text-[var(--muted-foreground)] font-mono">${r.lock.deviceId}</span>
+              <button onclick="togglePowerCutOff('${r.id}')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-semibold">
+                ${r.meter.powerOn ? 'Putus Listrik (Cut-Off)' : 'Nyalakan Listrik'}
+              </button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderDashMaintenance() {
+  return `
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-semibold text-sm">Tiket Keluhan & Smart Technician Dispatch</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Menugaskan teknisi otomatis membuat <strong>PIN Sementara</strong> yang langsung bisa dipakai di Keypad kamar</p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        ${state.tickets.map(t => {
+          const room = getRoom(t.roomId);
+          const badge = t.status === 'done'
+            ? `<span class="badge-success px-2 py-0.5 rounded-full font-semibold">Selesai</span>`
+            : t.status === 'assigned'
+              ? `<span class="badge-primary px-2 py-0.5 rounded-full font-semibold">Teknisi Ditugaskan</span>`
+              : `<span class="badge-warning px-2 py-0.5 rounded-full font-semibold">Menunggu</span>`;
+          return `
+            <div class="p-3.5 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono font-bold">${t.id}</span>
+                  <span class="font-semibold">Kamar ${t.roomId} (${room && room.tenant ? room.tenant.name : '-'})</span>
+                  <span class="badge-muted px-1.5 py-0.5 rounded">${t.category}</span>
+                  ${badge}
+                </div>
+                <p class="text-sm font-medium">${t.title}</p>
+                <p class="text-[var(--muted-foreground)]">
+                  Dilaporkan ${t.createdAt} · Izin masuk teknisi: <strong>${t.allowEntry ? 'Diizinkan' : 'Butuh Konfirmasi'}</strong>
+                  ${t.techName ? ` · Ditangani oleh <strong>${t.techName}</strong>` : ''}
+                  ${t.techPin ? ` · PIN Teknisi Aktif: <span class="font-mono font-bold text-[var(--primary)]">${t.techPin}</span>` : ''}
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${t.status === 'open' ? `<button onclick="assignTechnician('${t.id}')" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Tugaskan Teknisi + PIN</button>` : ''}
+                ${t.status === 'assigned' ? `<button onclick="completeTicket('${t.id}')" class="px-3 py-1.5 rounded-lg badge-success font-semibold">Tandai Selesai & Cabut PIN</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderDashBroadcast() {
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <form onsubmit="sendBroadcast(event)" class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
+        <div>
+          <h2 class="font-semibold text-sm">Kirim Pengumuman ke Semua HP</h2>
+          <p class="text-[var(--muted-foreground)]">Muncul instan sebagai push notification banner di Simulator HP</p>
+        </div>
+        <div class="space-y-1">
+          <label class="font-medium block">Judul Pengumuman</label>
+          <input id="bc-title" required placeholder="Contoh: Pemeliharaan Wi-Fi Malam Ini" class="w-full px-3 py-2 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs focus:outline-none" />
+        </div>
+        <div class="space-y-1">
+          <label class="font-medium block">Kategori</label>
+          <select id="bc-cat" class="w-full px-3 py-2 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs focus:outline-none">
+            <option value="Info">Info Umum</option>
+            <option value="Penting">Penting / Keamanan</option>
+            <option value="Pemadaman">Jadwal Utilitas / Pemadaman</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="font-medium block">Isi Pesan</label>
+          <textarea id="bc-msg" required rows="3" placeholder="Tulis informasi yang ingin disampaikan ke penghuni..." class="w-full px-3 py-2 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs focus:outline-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Kirim Broadcast Sekarang</button>
+      </form>
+
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 class="font-semibold text-sm">Riwayat Pengumuman Terkirim</h2>
+        <div class="space-y-2.5 text-xs">
+          ${state.broadcasts.map(b => `
+            <div class="p-3 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="${b.category === 'Penting' ? 'badge-warning' : 'badge-primary'} px-1.5 py-0.5 rounded font-semibold">${b.category}</span>
+                  <span class="font-semibold text-sm">${b.title}</span>
+                </div>
+                <span class="text-[var(--muted-foreground)]">${b.time}</span>
+              </div>
+              <p class="text-[var(--muted-foreground)] leading-relaxed">${b.message}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   7. DASHBOARD MODAL: ROOM INSPECTOR & CHECK-IN
+   ============================================================================ */
+
+function openRoomInspector(roomId) {
+  state.inspectedRoomId = roomId;
+  const r = getRoom(roomId);
+  if (!r) return;
+  const modal = document.getElementById('dash-modal');
+  const card = document.getElementById('dash-modal-card');
+  modal.classList.remove('hidden');
+
+  if (r.status === 'vacant') {
+    card.innerHTML = `
+      <div class="p-4 border-b border-[var(--border)] flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Check-In Penghuni Baru · Kamar ${r.number}</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">${r.type} · Harga ${fmtRp(r.monthlyPrice)}/bulan</p>
+        </div>
+        <button onclick="closeDashModal()" class="px-2 py-1 rounded-lg hover:bg-[var(--accent)] font-bold">✕</button>
+      </div>
+      <form onsubmit="submitCheckIn(event, '${r.id}')" class="p-4 space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-medium block mb-1">Nama Lengkap Penghuni *</label>
+            <input id="ci-name" required placeholder="Contoh: Bima Sakti" class="w-full px-3 py-2 rounded-lg bg-[var(--sidebar)] border border-[var(--border)]" />
+          </div>
+          <div>
+            <label class="font-medium block mb-1">Nomor WhatsApp</label>
+            <input id="ci-phone" placeholder="0812-xxxx-xxxx" class="w-full px-3 py-2 rounded-lg bg-[var(--sidebar)] border border-[var(--border)]" />
+          </div>
+          <div>
+            <label class="font-medium block mb-1">Plat Nomor Kendaraan</label>
+            <input id="ci-plate" placeholder="B 1234 XYZ" class="w-full px-3 py-2 rounded-lg bg-[var(--sidebar)] border border-[var(--border)]" />
+          </div>
+          <div>
+            <label class="font-medium block mb-1">PIN Awal Smart Lock (6 Digit)</label>
+            <input id="ci-pin" value="654321" maxlength="6" class="w-full px-3 py-2 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] font-mono" />
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          Menyimpan data ini akan otomatis: <strong>(1)</strong> Menerbitkan E-Kontrak & Digital Key, <strong>(2)</strong> Menyalakan Smart Meter listrik kamar, dan <strong>(3)</strong> Menambahkan penghuni ke Simulator HP.
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDashModal()" class="px-3 py-2 rounded-lg border border-[var(--border)] font-medium">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Aktifkan Kamar & Digital Key</button>
+        </div>
+      </form>
+    `;
+    return;
+  }
+
+  const b = getRoomBadgeInfo(r);
+  const activeOtp = state.emergencyOtps.find(o => o.active && o.roomId === r.id);
+
+  card.innerHTML = `
+    <div class="p-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <h3 class="font-bold text-base">Inspeksi Kamar ${r.number}</h3>
+          <span class="${b.cls} px-2 py-0.5 rounded-full text-xs font-semibold">${b.label}</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">${r.type} · ${r.lock.deviceId} · ${r.tenant.name}</p>
+      </div>
+      <button onclick="closeDashModal()" class="px-2 py-1 rounded-lg hover:bg-[var(--accent)] font-bold">✕</button>
+    </div>
+
+    <div class="p-4 space-y-4 text-xs">
+      <!-- Tenant & Lease Info -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-xl bg-[var(--sidebar)] border border-[var(--border)]">
+        <div><span class="text-[var(--muted-foreground)] block">Penghuni</span><span class="font-semibold">${r.tenant.name}</span></div>
+        <div><span class="text-[var(--muted-foreground)] block">Kontak</span><span class="font-semibold">${r.tenant.phone}</span></div>
+        <div><span class="text-[var(--muted-foreground)] block">Kendaraan</span><span class="font-semibold">${r.tenant.plate}</span></div>
+        <div><span class="text-[var(--muted-foreground)] block">Deposit</span><span class="font-semibold">${fmtRp(r.tenant.deposit)}</span></div>
+      </div>
+
+      <!-- Smart Lock Remote Control -->
+      <div class="space-y-2">
+        <h4 class="font-semibold text-sm">Kontrol Smart Door Lock (${r.lock.deviceId})</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button onclick="attemptUnlock('${r.id}', 'Admin Kos', 'Remote Admin', true); openRoomInspector('${r.id}');" class="p-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">
+            🔓 Remote Unlock
+          </button>
+          <button onclick="lockDoorManual('${r.id}', 'Admin Kos'); openRoomInspector('${r.id}');" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] font-semibold">
+            🔒 Remote Lock
+          </button>
+          <button onclick="toggleSuspendManual('${r.id}'); openRoomInspector('${r.id}');" class="p-2.5 rounded-xl font-semibold ${r.lock.isSuspended ? 'badge-success' : 'badge-error'}">
+            ${r.lock.isSuspended ? '✓ Pulihkan Akses' : '⛔ Suspend Akses'}
+          </button>
+          <button onclick="togglePowerCutOff('${r.id}'); openRoomInspector('${r.id}');" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] font-semibold">
+            ⚡ ${r.meter.powerOn ? 'Cut-Off Listrik' : 'Nyalakan Listrik'}
+          </button>
+          <button onclick="generateEmergencyOTP('${r.id}'); openRoomInspector('${r.id}');" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--sidebar)] hover:bg-[var(--accent)] font-semibold">
+            🔑 Buat Emergency OTP
+          </button>
+          ${r.lock.tamperLockdown ? `
+            <button onclick="resetTamperLockdown('${r.id}'); openRoomInspector('${r.id}');" class="p-2.5 rounded-xl badge-warning font-semibold">
+              🛡️ Reset Lockdown
+            </button>
+          ` : `
+            <button onclick="switchPhoneRoom('${r.id}'); closeDashModal(); showGlobalToast('HP dialihkan ke Kamar ${r.number}', 'info');" class="p-2.5 rounded-xl badge-primary font-semibold">
+              📱 Lihat di HP
+            </button>
+          `}
+        </div>
+        ${activeOtp ? `
+          <div class="p-2.5 rounded-lg surface-tint-primary border flex items-center justify-between">
+            <span>Emergency OTP Aktif (1x pakai, bypass DND/Suspend): <strong class="font-mono text-sm">${activeOtp.pin}</strong></span>
+            <span class="text-[var(--muted-foreground)]">${activeOtp.expiresAtLabel}</span>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Billing Snapshot -->
+      ${r.invoice ? `
+        <div class="p-3 rounded-xl border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-semibold">Tagihan ${r.invoice.month}: <span class="tabular-nums">${fmtRp(getInvoiceTotal(r.invoice))}</span></div>
+            <div class="text-[var(--muted-foreground)]">Status: ${r.invoice.status === 'paid' ? 'Lunas' : r.invoice.status === 'overdue_h7' ? 'Menunggak H+7 (Terkunci)' : 'Masa Tenggang H+2'}</div>
+          </div>
+          ${r.invoice.status !== 'paid' ? `
+            <button onclick="payInvoiceQRIS('${r.id}', 'Konfirmasi Admin'); openRoomInspector('${r.id}');" class="px-3 py-1.5 rounded-lg badge-success font-semibold">Tandai Lunas & Buka Akses</button>
+          ` : ''}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function closeDashModal() {
+  state.inspectedRoomId = null;
+  document.getElementById('dash-modal').classList.add('hidden');
+}
+
+/* ============================================================================
+   8. RENDERERS: SMARTPHONE APP PENGUNCI & PENGHUNI
+   ============================================================================ */
+
+function renderPhone() {
+  // Populate Tenant Switcher
+  const occupied = state.rooms.filter(r => r.status === 'occupied');
+  const switcher = document.getElementById('tenant-switcher');
+  switcher.innerHTML = occupied.map(r => {
+    const tag = r.lock.tamperLockdown ? 'LOCKDOWN' : r.lock.isSuspended ? 'Terkunci H+7' : r.invoice && r.invoice.status === 'grace_h2' ? 'Grace H+2' : 'Lunas';
+    return `<option value="${r.id}" ${state.phoneRoomId === r.id ? 'selected' : ''}>Kmr ${r.number} · ${r.tenant.name.split(' ')[0]} (${tag})</option>`;
+  }).join('');
+
+  const room = getRoom(state.phoneRoomId) || occupied[0];
+  if (!room) return;
+  state.phoneRoomId = room.id;
+  updateDynamicIsland();
+
+  // Render Phone Body based on tab
+  const body = document.getElementById('phone-body');
+  if (state.phoneTab === 'lock') body.innerHTML = renderPhoneLockTab(room);
+  else if (state.phoneTab === 'guest') body.innerHTML = renderPhoneGuestTab(room);
+  else if (state.phoneTab === 'billing') body.innerHTML = renderPhoneBillingTab(room);
+  else if (state.phoneTab === 'helpdesk') body.innerHTML = renderPhoneHelpdeskTab(room);
+  else if (state.phoneTab === 'profile') body.innerHTML = renderPhoneProfileTab(room);
+
+  // Render Phone Bottom Nav
+  const hasUnpaid = room.invoice && room.invoice.status !== 'paid';
+  const navItems = [
+    { id: 'lock', label: 'Kunci', icon: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>' },
+    { id: 'guest', label: 'Tamu', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>' },
+    { id: 'billing', label: 'Tagihan', dot: hasUnpaid, icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+    { id: 'helpdesk', label: 'Lapor', icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>' },
+    { id: 'profile', label: 'Log', icon: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' }
+  ];
+
+  document.getElementById('phone-nav').innerHTML = navItems.map(item => {
+    const active = state.phoneTab === item.id;
+    return `
+      <button onclick="setPhoneTab('${item.id}')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg relative transition ${active ? 'text-[var(--primary)] font-semibold' : 'text-[var(--muted-foreground)]'}">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg>
+        <span class="text-xs">${item.label}</span>
+        ${item.dot ? `<span class="w-2 h-2 rounded-full bg-[var(--error)] absolute top-1 right-3"></span>` : ''}
+      </button>
+    `;
+  }).join('');
+}
+
+function renderPhoneLockTab(room) {
+  const isGate = state.phoneDoorTarget === 'gate';
+  const lockedObj = isGate ? state.mainGate : room.lock;
+  const isUnlocked = lockedObj.lockState === 'unlocked';
+  const isBlocked = isGate ? state.mainGate.lockdown : (room.lock.isSuspended || room.lock.tamperLockdown);
+
+  return `
+    <!-- Tenant Greeting Header -->
+    <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <p class="text-xs text-[var(--muted-foreground)]">Halo, ${room.tenant.name.split(' ')[0]}</p>
+        <h3 class="font-bold text-base truncate">Kamar ${room.number} · ${room.type}</h3>
+      </div>
+      <div class="text-right shrink-0 text-xs">
+        <span class="${room.lock.batteryPct <= 20 ? 'badge-error' : 'badge-success'} px-2 py-0.5 rounded-full font-semibold tabular-nums">🔋 ${room.lock.batteryPct}%</span>
+      </div>
+    </div>
+
+    <!-- Door Selector Pill (Kamar vs Gerbang) -->
+    <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+      <button onclick="setPhoneDoorTarget('room')" class="py-1.5 rounded-lg font-semibold transition ${!isGate ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">
+        Pintu Kmr ${room.number}
+      </button>
+      <button onclick="setPhoneDoorTarget('gate')" class="py-1.5 rounded-lg font-semibold transition ${isGate ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">
+        Gerbang Utama
+      </button>
+    </div>
+
+    <!-- Main Smart Lock Controller Card -->
+    <div class="rounded-2xl p-4 border text-center space-y-3 ${isBlocked ? 'surface-tint-error' : isUnlocked ? 'surface-tint-success' : 'bg-[var(--card)] border-[var(--border)]'}">
+      <!-- Visual Lock Status Ring -->
+      <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+        ${isUnlocked ? `<div class="absolute inset-0 rounded-full border-2 border-[var(--success)] pulse-ring"></div>` : ''}
+        <div class="w-20 h-20 rounded-full flex items-center justify-center border-2 ${isBlocked ? 'border-[var(--error)] bg-[var(--card)] text-[var(--error)]' : isUnlocked ? 'border-[var(--success)] bg-[var(--card)] text-[var(--success)]' : 'border-[var(--primary)] bg-[var(--sidebar)] text-[var(--primary)]'}">
+          ${isBlocked ? `
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          ` : isUnlocked ? `
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+          ` : `
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          `}
+        </div>
+      </div>
+
+      <div>
+        <div class="font-bold text-base">
+          ${isBlocked
+            ? (isGate ? 'Gerbang Lockdown' : room.lock.tamperLockdown ? 'Terkunci Darurat (Tamper)' : 'Akses Ditangguhkan')
+            : isUnlocked
+              ? (isGate ? 'Gerbang Terbuka' : 'Pintu Terbuka')
+              : (isGate ? 'Gerbang Terkunci' : 'Pintu Terkunci')}
+        </div>
+        <p id="phone-relock-countdown" class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          ${isBlocked
+            ? (isGate ? 'Hubungi penjaga kos untuk info lebih lanjut.' : room.lock.tamperLockdown ? 'Salah PIN 3x terdeteksi. Minta pengelola reset.' : room.lock.suspendReason)
+            : isUnlocked
+              ? `Otomatis mengunci dalam ${lockedObj.relockLeft} detik`
+              : (room.lock.isDnd && !isGate ? 'Mode Privasi (DND) aktif dari dalam' : 'Siap dibuka via Bluetooth / Wi-Fi')}
+        </p>
+      </div>
+
+      <!-- Interactive Unlock Control / Blocked CTA -->
+      ${isBlocked ? (
+        !isGate && room.lock.isSuspended && room.invoice && room.invoice.status !== 'paid' ? `
+          <button onclick="setPhoneTab('billing')" class="w-full py-2.5 px-3 rounded-xl bg-[var(--error)] text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+            Bayar Tagihan (${fmtRp(getInvoiceTotal(room.invoice))}) untuk Buka Akses
+          </button>
+        ` : `
+          <div class="py-2 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+            Tombol buka kunci dinonaktifkan oleh sistem keamanan.
+          </div>
+        `
+      ) : isUnlocked ? `
+        <button onclick="lockDoorManual('${isGate ? 'GATE' : room.id}', '${room.tenant.name}')" class="w-full py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold hover:bg-[var(--accent)]">
+          Kunci Pintu Sekarang
+        </button>
+      ` : `
+        <!-- Slide-to-Unlock + Quick Tap -->
+        <div class="space-y-2">
+          <div class="relative rounded-full bg-[var(--sidebar)] border border-[var(--border)] h-[52px] flex items-center px-1 overflow-hidden">
+            <span class="absolute inset-0 flex items-center justify-center text-xs font-semibold text-[var(--muted-foreground)] pointer-events-none pl-6">
+              Geser ke kanan untuk buka →
+            </span>
+            <input type="range" min="0" max="100" value="0"
+              oninput="handleUnlockSlide(this, '${isGate ? 'GATE' : room.id}')"
+              onchange="if(this.value < 85) this.value = 0;"
+              class="unlock-slider" />
+          </div>
+          <button onclick="attemptUnlock('${isGate ? 'GATE' : room.id}', '${room.tenant.name}', 'HP App (Quick Tap)', false)" class="text-xs text-[var(--primary)] font-semibold hover:underline">
+            Atau klik cepat di sini untuk buka kunci
+          </button>
+        </div>
+      `}
+    </div>
+
+    <!-- 4 Quick Smart Actions -->
+    <div class="grid grid-cols-2 gap-2 text-xs">
+      <button onclick="openPinModal('${room.id}')" class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] text-left space-y-0.5">
+        <div class="font-semibold">🔑 PIN Pribadi</div>
+        <div class="text-[var(--muted-foreground)] font-mono">•••${room.lock.pin.slice(-3)} · Ubah</div>
+      </button>
+      <button onclick="attemptUnlock('${isGate ? 'GATE' : room.id}', '${room.tenant.name}', 'NFC Tap', false)" class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] text-left space-y-0.5">
+        <div class="font-semibold">📲 Tap NFC</div>
+        <div class="text-[var(--muted-foreground)]">Simulasi tempel HP</div>
+      </button>
+      <button onclick="toggleDND('${room.id}')" class="p-2.5 rounded-xl border text-left space-y-0.5 ${room.lock.isDnd ? 'surface-tint-primary' : 'bg-[var(--card)] border-[var(--border)] hover:bg-[var(--accent)]'}">
+        <div class="font-semibold">🛡️ Mode Privasi</div>
+        <div class="text-[var(--muted-foreground)]">${room.lock.isDnd ? 'DND Aktif (Deadbolt)' : 'Nonaktif'}</div>
+      </button>
+      <button onclick="triggerSOS('${room.id}')" class="p-2.5 rounded-xl surface-tint-error border text-left space-y-0.5 hover:opacity-90">
+        <div class="font-semibold text-[var(--error)]">🚨 Tombol SOS</div>
+        <div class="text-[var(--muted-foreground)]">Panggil penjaga</div>
+      </button>
+    </div>
+
+    <!-- Mini Utility Status Strip -->
+    <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between text-xs">
+      <div>
+        <span class="text-[var(--muted-foreground)]">Listrik Kamar:</span>
+        <span class="font-bold ml-1 ${room.meter.powerOn ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${room.meter.powerOn ? 'AKTIF (' + room.meter.currentWatt + 'W)' : 'TERPUTUS'}</span>
+      </div>
+      <span class="text-[var(--muted-foreground)] tabular-nums">${room.meter.kwhMonth} kWh</span>
+    </div>
+  `;
+}
+
+function handleUnlockSlide(input, targetId) {
+  if (Number(input.value) >= 85) {
+    input.value = 100;
+    const room = getRoom(state.phoneRoomId);
+    attemptUnlock(targetId, room.tenant.name, 'HP App (Slide)', false);
+  }
+}
+
+function renderPhoneGuestTab(room) {
+  const myPasses = state.guestPasses.filter(g => g.roomId === room.id && g.active);
+  return `
+    <div class="space-y-3 text-xs">
+      <div>
+        <h3 class="font-bold text-sm">Izin Tamu & Kurir Paket</h3>
+        <p class="text-[var(--muted-foreground)]">PIN sementara otomatis terdaftar di Dashboard & langsung aktif di Keypad pintu.</p>
+      </div>
+
+      <form onsubmit="createGuestPassFromPhone(event)" class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+        <div>
+          <label class="font-medium block mb-1">Nama Tamu / Kurir</label>
+          <input id="gp-name" required placeholder="Misal: GoFood / Andi (Teman)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-medium block mb-1">Akses Pintu</label>
+            <select id="gp-scope" class="w-full px-2 py-1.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs">
+              <option value="gate">Gerbang Utama</option>
+              <option value="both">Gerbang & Kamar</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-medium block mb-1">Masa Berlaku</label>
+            <select id="gp-dur" class="w-full px-2 py-1.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs">
+              <option value="30 mnt">30 Menit</option>
+              <option value="2 jam">2 Jam</option>
+              <option value="1x pakai">1x Pakai</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Generate PIN & QR Tamu</button>
+      </form>
+
+      <div class="space-y-2">
+        <h4 class="font-semibold">Akses Aktif (${myPasses.length})</h4>
+        ${myPasses.length === 0 ? `<p class="text-[var(--muted-foreground)] text-center py-3">Belum ada akses tamu aktif.</p>` : myPasses.map(g => `
+          <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold truncate">${g.guestName}</div>
+              <div class="text-[var(--muted-foreground)]">PIN: <strong class="font-mono text-[var(--foreground)]">${g.pin}</strong> · ${g.scope === 'gate' ? 'Gerbang' : 'Gerbang+Kmr'}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openGuestQRModal('${g.id}')" class="px-2 py-1 rounded-md badge-primary font-semibold">QR</button>
+              <button onclick="revokeGuestPass('${g.id}')" class="px-2 py-1 rounded-md badge-error font-semibold">Hapus</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderPhoneBillingTab(room) {
+  const inv = room.invoice;
+  const total = getInvoiceTotal(inv);
+  const maxDaily = Math.max(...room.meter.dailyHistory, 1);
+
+  return `
+    <div class="space-y-3 text-xs">
+      <!-- Utility Usage Chart -->
+      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold">Pemakaian Listrik (7 Hari)</span>
+          <span class="${room.meter.powerOn ? 'badge-success' : 'badge-error'} px-2 py-0.5 rounded-full font-semibold">${room.meter.powerOn ? room.meter.kwhMonth + ' kWh' : 'TERPUTUS'}</span>
+        </div>
+        <div class="flex items-end justify-between gap-1.5 h-16 pt-2">
+          ${room.meter.dailyHistory.map((v, i) => {
+            const h = Math.max(12, Math.round((v / maxDaily) * 100));
+            return `
+              <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                <div class="w-full rounded-t bg-[var(--primary)]/80" style="height:${h}%"></div>
+                <span class="text-xs text-[var(--muted-foreground)]">H-${6 - i}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Current Invoice Card -->
+      <div class="p-3.5 rounded-xl border space-y-2.5 ${inv.status === 'paid' ? 'surface-tint-success' : 'surface-tint-error'}">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sm">Tagihan ${inv.month}</div>
+            <div class="text-[var(--muted-foreground)]">${inv.id} · Jatuh tempo ${inv.dueDate}</div>
+          </div>
+          <span class="${inv.status === 'paid' ? 'badge-success' : 'badge-error'} px-2 py-0.5 rounded-full font-bold">
+            ${inv.status === 'paid' ? 'LUNAS' : 'BELUM BAYAR'}
+          </span>
+        </div>
+
+        <div class="space-y-1 pt-2 border-t border-[var(--border)]">
+          <div class="flex justify-between"><span>Sewa Kamar (${room.type})</span><span class="tabular-nums">${fmtRp(inv.rent)}</span></div>
+          <div class="flex justify-between"><span>Listrik (${room.meter.kwhMonth} kWh)</span><span class="tabular-nums">${fmtRp(inv.electricity)}</span></div>
+          <div class="flex justify-between"><span>Air & Kebersihan</span><span class="tabular-nums">${fmtRp(inv.water)}</span></div>
+          ${inv.addon > 0 ? `<div class="flex justify-between"><span>${inv.addonLabel}</span><span class="tabular-nums">${fmtRp(inv.addon)}</span></div>` : ''}
+          ${inv.penalty > 0 ? `<div class="flex justify-between text-[var(--error)] font-semibold"><span>Denda Keterlambatan</span><span class="tabular-nums">${fmtRp(inv.penalty)}</span></div>` : ''}
+          <div class="flex justify-between font-bold text-sm pt-1.5 border-t border-[var(--border)]">
+            <span>Total Tagihan</span><span class="tabular-nums">${fmtRp(total)}</span>
+          </div>
+        </div>
+
+        ${inv.status !== 'paid' ? `
+          <button onclick="openQRISModal('${room.id}')" class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs shadow-sm hover:opacity-95">
+            Bayar Instan via QRIS
+          </button>
+        ` : `
+          <div class="text-center text-[var(--success)] font-semibold pt-1">
+            ✓ Lunas (${inv.paidAt}) · Digital Key Aktif
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function renderPhoneHelpdeskTab(room) {
+  const myTickets = state.tickets.filter(t => t.roomId === room.id);
+  return `
+    <div class="space-y-3 text-xs">
+      <div>
+        <h3 class="font-bold text-sm">Lapor Kendala & Maintenance</h3>
+        <p class="text-[var(--muted-foreground)]">Tiket langsung masuk ke Dashboard Pengelola & dapat menerbitkan PIN sementara untuk teknisi.</p>
+      </div>
+
+      <form onsubmit="submitTicketFromPhone(event)" class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+        <div>
+          <label class="font-medium block mb-1">Kategori</label>
+          <select id="tkt-cat" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs">
+            <option value="AC">AC / Pendingin</option>
+            <option value="Listrik">Listrik / Lampu</option>
+            <option value="Air">Air / Kamar Mandi</option>
+            <option value="Wi-Fi">Wi-Fi / Internet</option>
+            <option value="Kunci Pintu">Smart Door Lock</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-medium block mb-1">Keluhan</label>
+          <input id="tkt-title" required placeholder="Misal: Lampu kamar mandi kedip-kedip" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs" />
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input id="tkt-allow" type="checkbox" checked class="accent-[var(--primary)]" />
+          <span>Izinkan teknisi masuk dengan PIN sementara</span>
+        </label>
+        <button type="submit" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Kirim Laporan</button>
+      </form>
+
+      <div class="space-y-2">
+        <h4 class="font-semibold">Tiket Saya (${myTickets.length})</h4>
+        ${myTickets.length === 0 ? `<p class="text-[var(--muted-foreground)] text-center py-2">Tidak ada laporan kendala.</p>` : myTickets.map(t => `
+          <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold">${t.category}: ${t.title}</span>
+              <span class="${t.status === 'done' ? 'badge-success' : t.status === 'assigned' ? 'badge-primary' : 'badge-warning'} px-1.5 py-0.5 rounded font-semibold">${t.status === 'done' ? 'Selesai' : t.status === 'assigned' ? 'Diproses' : 'Menunggu'}</span>
+            </div>
+            ${t.techPin ? `<p class="text-[var(--primary)] font-medium">Teknisi: ${t.techName} · PIN Sementara: <span class="font-mono font-bold">${t.techPin}</span></p>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderPhoneProfileTab(room) {
+  const myLogs = state.accessLogs.filter(l => l.roomId === room.id).slice(0, 6);
+  return `
+    <div class="space-y-3 text-xs">
+      <!-- Personal Access History -->
+      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+        <h3 class="font-bold text-sm">Riwayat Akses Kamar ${room.number}</h3>
+        ${myLogs.length === 0 ? `<p class="text-[var(--muted-foreground)]">Belum ada aktivitas pintu.</p>` : myLogs.map(l => `
+          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--border)] last:border-0">
+            <div class="min-w-0">
+              <div class="font-semibold truncate">${l.actor} · ${l.method}</div>
+              <div class="text-[var(--muted-foreground)]">${l.time} ${l.note ? '· ' + l.note : ''}</div>
+            </div>
+            <span class="${l.result === 'Berhasil' ? 'badge-success' : 'badge-error'} px-1.5 py-0.5 rounded shrink-0">${l.result}</span>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Broadcast Announcements Inbox -->
+      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+        <h3 class="font-bold text-sm">Pengumuman Kos (${state.broadcasts.length})</h3>
+        ${state.broadcasts.slice(0, 3).map(b => `
+          <div class="pb-1.5 border-b border-[var(--border)] last:border-0">
+            <div class="font-semibold">${b.title}</div>
+            <p class="text-[var(--muted-foreground)] mt-0.5">${b.message}</p>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- E-Contract Summary -->
+      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+        <h3 class="font-bold text-sm">Kontrak Digital (E-Lease)</h3>
+        <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Periode Sewa</span><span class="font-medium">${room.tenant.checkIn} – ${room.tenant.contractEnd}</span></div>
+        <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Deposit Jaminan</span><span class="font-medium">${fmtRp(room.tenant.deposit)}</span></div>
+        <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Verifikasi KTP</span><span class="text-[var(--success)] font-semibold">✓ Terverifikasi</span></div>
+      </div>
+    </div>
+  `;
+}
+
+/* --- Phone Inner Modals (QRIS Payment, Change PIN, Guest QR) --- */
+function openQRISModal(roomId) {
+  const room = getRoom(roomId);
+  if (!room || !room.invoice) return;
+  const total = getInvoiceTotal(room.invoice);
+  const modal = document.getElementById('phone-modal');
+  const card = document.getElementById('phone-modal-card');
+  modal.classList.remove('hidden');
+
+  card.innerHTML = `
+    <div class="flex items-center justify-between">
+      <h4 class="font-bold text-sm">Pembayaran QRIS Instan</h4>
+      <button onclick="closePhoneModal()" class="font-bold px-1.5">✕</button>
+    </div>
+    <div class="text-center space-y-2 text-xs">
+      <p class="text-[var(--muted-foreground)]">KostOS Property · Kamar ${room.number}</p>
+      <p class="text-lg font-bold tabular-nums">${fmtRp(total)}</p>
+      <!-- Stylized Vector QR Code -->
+      <div class="w-40 h-40 mx-auto p-2.5 bg-white rounded-xl border border-[var(--border)] flex items-center justify-center">
+        <svg viewBox="0 0 100 100" class="w-full h-full text-black" fill="currentColor">
+          <rect x="4" y="4" width="26" height="26" fill="none" stroke="currentColor" stroke-width="5"/>
+          <rect x="11" y="11" width="12" height="12"/>
+          <rect x="70" y="4" width="26" height="26" fill="none" stroke="currentColor" stroke-width="5"/>
+          <rect x="77" y="11" width="12" height="12"/>
+          <rect x="4" y="70" width="26" height="26" fill="none" stroke="currentColor" stroke-width="5"/>
+          <rect x="11" y="77" width="12" height="12"/>
+          <rect x="38" y="8" width="8" height="8"/><rect x="52" y="8" width="8" height="16"/>
+          <rect x="38" y="24" width="10" height="10"/><rect x="8" y="38" width="14" height="8"/>
+          <rect x="30" y="42" width="16" height="16"/><rect x="54" y="38" width="12" height="12"/>
+          <rect x="74" y="40" width="18" height="8"/><rect x="70" y="54" width="10" height="14"/>
+          <rect x="38" y="66" width="12" height="12"/><rect x="56" y="72" width="16" height="10"/>
+          <rect x="78" y="76" width="14" height="16"/><rect x="40" y="84" width="12" height="10"/>
+        </svg>
+      </div>
+      <p class="text-[var(--muted-foreground)]">Webhook otomatis melunasi tagihan di Dashboard & langsung membuka akses Smart Lock.</p>
+      <button onclick="payInvoiceQRIS('${room.id}', 'QRIS Instan (HP)')" class="w-full py-2.5 rounded-xl bg-[var(--success)] text-white font-bold text-xs shadow hover:opacity-95">
+        ✓ Simulasikan Pembayaran Berhasil
+      </button>
+    </div>
+  `;
+}
+
+function openPinModal(roomId) {
+  const room = getRoom(roomId);
+  const modal = document.getElementById('phone-modal');
+  const card = document.getElementById('phone-modal-card');
+  modal.classList.remove('hidden');
+
+  card.innerHTML = `
+    <div class="flex items-center justify-between">
+      <h4 class="font-bold text-sm">PIN Smart Lock Kmr ${room.number}</h4>
+      <button onclick="closePhoneModal()" class="font-bold px-1.5">✕</button>
+    </div>
+    <div class="space-y-3 text-xs">
+      <div class="p-3 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] text-center">
+        <span class="text-[var(--muted-foreground)] block">PIN Aktif Saat Ini</span>
+        <span class="font-mono font-bold text-xl tracking-widest">${room.lock.pin}</span>
+      </div>
+      <form onsubmit="saveNewPin(event, '${room.id}')" class="space-y-2">
+        <label class="font-medium block">Ubah PIN Baru (6 Digit)</label>
+        <input id="new-pin-input" required pattern="[0-9]{6}" maxlength="6" placeholder="Contoh: 112233" class="w-full px-3 py-2 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] font-mono text-sm text-center tracking-widest" />
+        <button type="submit" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Simpan & Sinkron ke Pintu</button>
+      </form>
+    </div>
+  `;
+}
+
+function saveNewPin(e, roomId) {
+  e.preventDefault();
+  const val = document.getElementById('new-pin-input').value.trim();
+  if (!/^\d{6}$/.test(val)) return;
+  const room = getRoom(roomId);
+  room.lock.pin = val;
+  addAccessLog(room.id, room.tenant.name, 'Ubah PIN', 'Berhasil', 'PIN baru disinkronkan ke Smart Lock');
+  closePhoneModal();
+  showGlobalToast(`PIN Kamar ${room.number} diubah menjadi ${val} & langsung aktif di Keypad!`, 'success');
+  renderAll();
+}
+
+function openGuestQRModal(gpId) {
+  const gp = state.guestPasses.find(g => g.id === gpId);
+  if (!gp) return;
+  const modal = document.getElementById('phone-modal');
+  const card = document.getElementById('phone-modal-card');
+  modal.classList.remove('hidden');
+
+  card.innerHTML = `
+    <div class="flex items-center justify-between">
+      <h4 class="font-bold text-sm">Kartu Akses Tamu</h4>
+      <button onclick="closePhoneModal()" class="font-bold px-1.5">✕</button>
+    </div>
+    <div class="text-center space-y-2 text-xs">
+      <div class="font-semibold text-sm">${gp.guestName}</div>
+      <div class="text-[var(--muted-foreground)]">${gp.scope === 'gate' ? 'Khusus Gerbang Utama' : 'Gerbang Utama & Kamar ' + gp.roomId} · ${gp.expiresLabel}</div>
+      <div class="p-3 rounded-xl bg-[var(--sidebar)] border border-[var(--border)]">
+        <span class="text-[var(--muted-foreground)] block">PIN Sementara (Bisa dicoba di Keypad)</span>
+        <span class="font-mono font-bold text-xl tracking-widest text-[var(--primary)]">${gp.pin}</span>
+      </div>
+      <button onclick="closePhoneModal()" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Tutup</button>
+    </div>
+  `;
+}
+
+function closePhoneModal() {
+  document.getElementById('phone-modal').classList.add('hidden');
+}
+
+/* ============================================================================
+   9. RENDERER: IOT HARDWARE SIMULATOR (PHYSICAL KEYPAD & SMART METER)
+   ============================================================================ */
+
+function renderHardwareDock() {
+  const room = getRoom(state.phoneRoomId);
+  const isGate = state.keypadTarget === 'gate';
+  const ledColor = state.keypadLed === 'ok' ? 'var(--success)' : state.keypadLed === 'err' ? 'var(--error)' : state.keypadLed === 'warn' ? 'var(--warning)' : 'var(--muted-foreground)';
+
+  // Build helpful PIN hints for testing
+  const hints = [];
+  if (isGate) {
+    const gp = state.guestPasses.find(g => g.active);
+    if (gp) hints.push(`Tamu: ${gp.pin}`);
+    if (room) hints.push(`Kmr ${room.number}: ${room.lock.pin}`);
+  } else if (room) {
+    hints.push(`Penghuni: ${room.lock.pin}`);
+    const tech = state.tickets.find(t => t.roomId === room.id && t.status === 'assigned' && t.techPin);
+    if (tech) hints.push(`Teknisi: ${tech.techPin}`);
+    const otp = state.emergencyOtps.find(o => o.active && o.roomId === room.id);
+    if (otp) hints.push(`OTP: ${otp.pin}`);
+  }
+
+  document.getElementById('hardware-dock').innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="font-bold text-sm">IoT Hardware Simulator</h3>
+        <p class="text-xs text-[var(--muted-foreground)]">Uji PIN Keypad fisik & pantau Smart Meter</p>
+      </div>
+      <div class="flex items-center gap-1 bg-[var(--sidebar)] p-0.5 rounded-lg border border-[var(--border)] text-xs">
+        <button onclick="setKeypadTarget('room')" class="px-2 py-1 rounded-md font-semibold ${!isGate ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">Kmr ${room ? room.number : ''}</button>
+        <button onclick="setKeypadTarget('gate')" class="px-2 py-1 rounded-md font-semibold ${isGate ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">Gerbang</button>
+      </div>
+    </div>
+
+    <!-- Physical Keypad Display & LED -->
+    <div class="p-3 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] space-y-2.5">
+      <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs">
+        <span class="truncate font-semibold">${state.keypadDisplay}</span>
+        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${ledColor}"></span>
+      </div>
+
+      <!-- 3x4 Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-1.5 text-sm font-bold">
+        ${['1','2','3','4','5','6','7','8','9'].map(n => `
+          <button onclick="keypadPress('${n}')" class="py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] active:scale-95 transition tabular-nums">${n}</button>
+        `).join('')}
+        <button onclick="keypadClear()" class="py-2 rounded-lg badge-muted text-xs font-bold">CLR</button>
+        <button onclick="keypadPress('0')" class="py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] active:scale-95 transition tabular-nums">0</button>
+        <button onclick="keypadSubmit()" class="py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">OK ✓</button>
+      </div>
+
+      <!-- Hints for easy testing -->
+      <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-[var(--muted-foreground)] pt-1">
+        <span>Coba PIN: <strong class="font-mono text-[var(--foreground)]">${hints.join(' · ')}</strong></span>
+      </div>
+    </div>
+
+    <!-- Smart Meter Mini Widget -->
+    ${room ? `
+      <div class="p-3 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] flex items-center justify-between text-xs">
+        <div>
+          <div class="text-[var(--muted-foreground)]">Smart Meter Kmr ${room.number}</div>
+          <div class="font-mono font-bold text-sm tabular-nums">${room.meter.kwhMonth}.4 kWh · ${room.meter.currentWatt} W</div>
+        </div>
+        <span class="${room.meter.powerOn ? 'badge-success' : 'badge-error'} px-2 py-0.5 rounded-full font-bold">
+          ${room.meter.powerOn ? 'RELAY ON' : 'CUT-OFF'}
+        </span>
+      </div>
+    ` : ''}
+  `;
+}
+
+/* ============================================================================
+   10. MASTER RENDER & INITIALIZATION
+   ============================================================================ */
+
+function renderAll() {
+  renderLayoutMode();
+  renderDashboard();
+  renderPhone();
+  renderHardwareDock();
+  if (state.inspectedRoomId) {
+    openRoomInspector(state.inspectedRoomId);
+  }
+}
+
+// Live clock in smartphone status bar (lightweight text-only update)
+setInterval(() => {
+  const el = document.getElementById('phone-clock');
+  if (el) el.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}, 15000);
+
+
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn) btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+}
+
+function openReviewGuide() {
+  const modal = document.getElementById('dash-modal');
+  const card = document.getElementById('dash-modal-card');
+  modal.classList.remove('hidden');
+  card.innerHTML = `
+    <div class="p-4 border-b border-[var(--border)] flex items-center justify-between">
+      <div>
+        <h3 class="font-bold text-base">Panduan Review Mockup KostOS</h3>
+        <p class="text-xs text-[var(--muted-foreground)]">Checklist 5 alur keterhubungan yang disarankan untuk dicoba oleh reviewer</p>
+      </div>
+      <button onclick="closeDashModal()" class="px-2 py-1 rounded-lg hover:bg-[var(--accent)] font-bold">✕</button>
+    </div>
+    <div class="p-4 space-y-3 text-xs leading-relaxed">
+      <div class="p-3 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] space-y-2">
+        <p><strong>1. Auto-Lock H+7 → Bayar QRIS → Auto-Unlock</strong><br/>Di HP kanan (default Kamar 203 sedang terkunci H+7), klik <em>Bayar Tagihan</em> → <em>Bayar Instan via QRIS</em> → <em>Simulasikan Pembayaran Berhasil</em>. Amati pemasukan di Dashboard naik, denah jadi hijau, dan kunci HP langsung aktif.</p>
+        <p><strong>2. Uji Keypad Pintu Fisik & Alarm Tamper 3x</strong><br/>Coba ketik PIN di panel <em>IoT Hardware Simulator</em> di bawah HP, atau tekan tombol <em>2. Salah PIN 3x</em> di bar atas untuk memicu Lockdown & alarm Security Center.</p>
+        <p><strong>3. Guest Pass & Dispatch Teknisi</strong><br/>Buat izin tamu dari tab <em>Tamu</em> di HP atau lapor kerusakan di tab <em>Lapor</em>, lalu klik <em>Tugaskan Teknisi + PIN</em> di Dashboard Maintenance. PIN sementara bisa langsung dipakai di Keypad!</p>
+        <p><strong>4. Check-In Penghuni Baru & Cut-Off Listrik</strong><br/>Klik kamar kosong (202/302) di Denah untuk Check-In penghuni baru, atau matikan saklar listrik di tab <em>IoT Listrik</em> dan lihat efeknya di HP.</p>
+        <p><strong>5. Broadcast Pengumuman</strong><br/>Kirim pengumuman dari tab <em>Broadcast</em> di Dashboard untuk melihat push notification muncul di atas layar HP.</p>
+      </div>
+      <div class="space-y-1.5">
+        <label class="font-semibold block">Tulis Catatan Review (opsional — bisa disalin untuk dikirim ke pemilik proyek):</label>
+        <textarea id="reviewer-notes" rows="3" placeholder="Tulis masukan tampilan, fitur tambahan, atau hal yang perlu diperbaiki..." class="w-full px-3 py-2 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs"></textarea>
+        <div class="flex justify-end gap-2">
+          <button onclick="copyReviewNotes()" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Salin Catatan Review</button>
+          <button onclick="closeDashModal()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] font-medium">Mulai Review</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function copyReviewNotes() {
+  const txt = document.getElementById('reviewer-notes')?.value?.trim() || 'Mockup KostOS sudah direview — semua alur utama berjalan baik.';
+  const payload = '[Review Mockup KostOS]\n' + txt;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(payload).then(() => showGlobalToast('Catatan review disalin ke clipboard! Tinggal paste ke WhatsApp/chat.', 'success'));
+  } else {
+    showGlobalToast('Silakan salin teks catatan secara manual.', 'info');
+  }
+}
+
+// Initial render
+renderAll();
+</script>
+</body>
+</html>
